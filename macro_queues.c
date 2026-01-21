@@ -30,3 +30,30 @@ MacroNode* addMacroToNode(MacroNode **head, char *name) {
 
 }
 
+void addLineToMacroNode(MacroNode *currMacro, char *line) {
+    MacroLine *newLine;
+
+    if (currMacro == NULL) {
+        return;
+    }
+    newLine = (MacroLine *) malloc(sizeof(MacroLine));
+    if (newLine == NULL) {
+        printf("Error allocating memory for macro line.\n");
+        return;
+    }
+
+
+    newLine -> lineContent = (char *)malloc(strlen(line)+1);
+    if (newLine -> lineContent == NULL) {
+        printf("Error allocating memory for macro line content.\n");
+        free(newLine);
+        return;
+    }
+    strcpy(newLine->lineContent, line);
+
+    newLine->next = NULL;
+
+    if (currMacro -> lineHead == NULL) {
+        currMacro -> lineHead = newLine;
+    }
+}

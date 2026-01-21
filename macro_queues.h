@@ -16,3 +16,5 @@ typedef struct MacroNode {
 }  MacroNode;
 
 MacroNode* addMacroToNode(MacroNode **head,char *macroName);
+
+void addLineToMacro(MacroNode *macro, char *content);
