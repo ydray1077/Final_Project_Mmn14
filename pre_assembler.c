@@ -15,3 +15,58 @@ int IsEmptyOrComment(char *line) {
 
     return (0);
 }
+
+int pre_assembler(char *filename) {
+
+    FILE *fileAs, *fileAm;
+    char *asName, *amName;
+    char line[MAX_LINE_LEN];
+    char tempLine[MAX_LINE_LEN];
+    int isMacro = 0;
+
+    /* prepare the name of the files from main*/
+
+    asName = (char *)malloc(strlen(filename) + 4);
+    amName = (char *)malloc(strlen(filename) + 4);
+
+    if (asName == NULL || amName == NULL) {
+        printf("Error allocating memory for asName/amName\n");
+        return(0);
+    }
+
+    strcpy(asName, filename);
+    strcat(asName, ".as");
+
+    strcpy(amName, filename);
+    strcat(amName, ".am");
+
+    fileAs = fopen(asName, "r");
+    if (fileAs == NULL) {
+        printf("Error opening file %s.\n",amName);
+        free(asName); free(amName);
+        return(0);
+    }
+
+    /*scanning file loop*/
+
+    while (fgets(line, MAX_LINE_LEN, fileAs) != NULL) {
+        char *currMacroName;
+        char *word;
+
+        /*cutting words from the whole line by "white" chars*/
+        strcpy(tempLine, line);
+        word = strtok(tempLine, " \t\n");
+
+        /*check if the word is a macro*/
+        if (word != NULL && strcmp(word, "mcro") == 0) {
+            isMacro = 1;
+             currMacroName = strtok(NULL, " \t\n");
+            printf("Macro Name: %s\n",currMacroName);
+        }
+
+    }
+    fclose(fileAs);
+    fclose(fileAm);
+    free(asName); free(amName);
+    return(1);
+}
