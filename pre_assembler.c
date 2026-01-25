@@ -28,42 +28,10 @@ int pre_assembler(char *filename) {
     char *word;
     int isMacro = 0;
 
+    /* return an error message if file doesn't open correctly */
     if (!OpenFiles(filename,&fileAs,&fileAm)) return 0;
 
-    /* prepare the name of the files from main*/
-
-    asName = (char *)malloc(strlen(filename) + 4);
-    amName = (char *)malloc(strlen(filename) + 4);
-
-    if (asName == NULL || amName == NULL) {
-        printf("Error allocating memory for asName/amName\n");
-        free (asName); free (amName);
-        return(0);
-
-    }
-
-    strcpy(asName, filename);
-    strcat(asName, ".as");
-
-    strcpy(amName, filename);
-    strcat(amName, ".am");
-
-    fileAs = fopen(asName, "r");
-    if (fileAs == NULL) {
-        printf("Error opening file %s.\n",amName);
-        free(asName); free(amName);
-        return(0);
-    }
-
-    fileAm = fopen(amName, "w");
-    if (fileAm == NULL) {
-        printf("Error creating file %s.\n",amName);
-        fclose(fileAs);
-        free(asName); free(amName);
-        return(0);
-    }
-
-    /*scanning file loop*/
+    /*scanning file loop - read file line by line and parse macros and expand them*/
 
     while (fgets(line, MAX_LINE_LEN, fileAs) != NULL) {
 
