@@ -3,6 +3,8 @@
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
+#include "macro_queues.h"
+#include "utils.h"
 
 #define MAX_LINE_LEN 82
 
@@ -18,11 +20,15 @@ int IsEmptyOrComment(char *line) {
 
 int pre_assembler(char *filename) {
 
-    FILE *fileAs, *fileAm;
+    FILE *fileAs = NULL, *fileAm = NULL;
     char *asName, *amName;
     char line[MAX_LINE_LEN];
     char tempLine[MAX_LINE_LEN];
+    char *currMacroName;
+    char *word;
     int isMacro = 0;
+
+    if (!OpenFiles(filename,&fileAs,&fileAm)) return 0;
 
     /* prepare the name of the files from main*/
 
@@ -31,7 +37,9 @@ int pre_assembler(char *filename) {
 
     if (asName == NULL || amName == NULL) {
         printf("Error allocating memory for asName/amName\n");
+        free (asName); free (amName);
         return(0);
+
     }
 
     strcpy(asName, filename);
@@ -47,11 +55,18 @@ int pre_assembler(char *filename) {
         return(0);
     }
 
+    fileAm = fopen(amName, "w");
+    if (fileAm == NULL) {
+        printf("Error creating file %s.\n",amName);
+        fclose(fileAs);
+        free(asName); free(amName);
+        return(0);
+    }
+
     /*scanning file loop*/
 
     while (fgets(line, MAX_LINE_LEN, fileAs) != NULL) {
-        char *currMacroName;
-        char *word;
+
 
         /*cutting words from the whole line by "white" chars*/
         strcpy(tempLine, line);

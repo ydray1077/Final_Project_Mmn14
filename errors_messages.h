@@ -1,0 +1,7 @@
+
+
+#ifndef MAMAN_14_ERRORS_MESSAGES_H
+#define MAMAN_14_ERRORS_MESSAGES_H
+#define NO_INPUT_FILE_PROVIDED      1       /* maman_14.c - main() */
+#define COUlD_NOT_OPEN_PROJECT_FILES     2
+#endif /*MAMAN_14_ERRORS_MESSAGES_H */

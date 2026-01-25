@@ -2,7 +2,6 @@
 #ifndef MAMAN_14_MACRO_QUEUES_H
 #define MAMAN_14_MACRO_QUEUES_H
 
-#endif
 
 typedef struct MacroLine {
     char *lineContent;
@@ -17,4 +16,9 @@ typedef struct MacroNode {
 
 MacroNode* addMacroToNode(MacroNode **head,char *macroName);
 
-void addLineToMacro(MacroNode *macro, char *content);
+void addLineToMacro(MacroNode *currMacro, char *content);
+
+MacroNode* findMacroWithName(MacroNode *head, char *name);
+void freeMacroList(MacroNode *head);
+
+#endif
