@@ -9,7 +9,6 @@
 
 
 int OpenFiles(const char *file_name, FILE **p_as, FILE **p_am) {
-    FILE *fileAs = NULL, *fileAm = NULL;
     char *asName, *amName;
 
 
@@ -30,17 +29,18 @@ int OpenFiles(const char *file_name, FILE **p_as, FILE **p_am) {
     strcpy(amName, file_name);
     strcat(amName, ".am");
 
-    fileAs = fopen(asName, "r");
-    if (fileAs == NULL) {
+
+    *p_as = fopen(asName, "r");
+    if (*p_as == NULL) {
         printf("Error opening file %s.\n",amName);
         free(asName); free(amName);
         return(0);
     }
 
-    fileAm = fopen(amName, "w");
-    if (fileAm == NULL) {
+    *p_am = fopen(amName, "w");
+    if (*p_am == NULL) {
         printf("Error creating file %s.\n",amName);
-        fclose(fileAs);
+        fclose(*p_am);
         free(asName); free(amName);
         return(0);
     }

@@ -18,15 +18,20 @@ int IsEmptyOrComment(char *line) {
     return (0);
 }
 
-int pre_assembler(char *filename) {
+int pre_assembler(const char *filename) {
 
     FILE *fileAs = NULL, *fileAm = NULL;
-    char *asName, *amName;
     char line[MAX_LINE_LEN];
     char tempLine[MAX_LINE_LEN];
     char *currMacroName;
     char *word;
     int isMacro = 0;
+
+    MacroNode *macroHeadList = NULL;
+    MacroNode *currentMacro = NULL;
+    MacroNode *foundMacro = NULL;
+    MacroLine *lineAssistant = NULL;
+
 
     /* return an error message if file doesn't open correctly */
     if (!OpenFiles(filename,&fileAs,&fileAm)) return 0;
@@ -44,12 +49,15 @@ int pre_assembler(char *filename) {
         if (word != NULL && strcmp(word, "mcro") == 0) {
             isMacro = 1;
              currMacroName = strtok(NULL, " \t\n");
-            printf("Macro Name: %s\n",currMacroName);
+            if (currMacroName != NULL) {
+                printf("Macro Name: %s\n",currMacroName);
+                currentMacro = addMacroToNode(&macroHeadList,currMacroName);
+            }
         }
+
 
     }
     fclose(fileAs);
     fclose(fileAm);
-    free(asName); free(amName);
     return(1);
 }

@@ -64,6 +64,7 @@ void addLineToMacroNode(MacroNode *currMacro, char *line) {
         }
         p -> next = newLine;
     }
+}
 
     MacroNode* findMacroWithName(MacroNode *head, char *name) {
         MacroNode *p = head;
@@ -71,6 +72,8 @@ void addLineToMacroNode(MacroNode *currMacro, char *line) {
             if (strcmp(p->macroName,name) == 0) {
                 return p;
             }
+            p = p->next;
         }
+    return NULL;
     }
-}
+

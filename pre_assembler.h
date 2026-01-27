@@ -6,6 +6,6 @@
 int IsEmptyOrComment(char *line);
 
 
-int pre_assembler(char *filename);
+int pre_assembler(const char *filename);
 
 #endif
