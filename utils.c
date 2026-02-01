@@ -1,11 +1,23 @@
 #include <stdio.h>
 #include "utils.h"
 
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "errors_messages.h"
 #define MAX_LINE_LEN 82
+
+
+int IsEmptyOrComment(char *line) {
+    char *p = line;
+
+    while (*p && isspace(*p)) p++;
+
+    if (*p == '\0' || *p == ';') return (1);
+
+    return (0);
+}
 
 
 int OpenFiles(const char *file_name, FILE **p_as, FILE **p_am) {

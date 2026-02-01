@@ -16,7 +16,7 @@ typedef struct MacroNode {
 
 MacroNode* addMacroToNode(MacroNode **head,char *macroName);
 
-void addLineToMacro(MacroNode *currMacro, char *content);
+void addLineToMacroNode(MacroNode *currMacro, char *content);
 
 MacroNode* findMacroWithName(MacroNode *head, char *name);
 void freeMacroList(MacroNode *head);

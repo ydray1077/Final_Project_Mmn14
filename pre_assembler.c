@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "pre_assembler.h"
-#include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
 #include "macro_queues.h"
@@ -8,15 +7,7 @@
 
 #define MAX_LINE_LEN 82
 
-int IsEmptyOrComment(char *line) {
-    char *p = line;
 
-    while (*p && isspace(*p)) p++;
-
-    if (*p == '\0' || *p == ';') return (1);
-
-    return (0);
-}
 
 int pre_assembler(const char *filename) {
 
@@ -33,13 +24,16 @@ int pre_assembler(const char *filename) {
     MacroLine *lineAssistant = NULL;
 
 
+
     /* return an error message if file doesn't open correctly */
     if (!OpenFiles(filename,&fileAs,&fileAm)) return 0;
 
-    /*scanning file loop - read file line by line and parse macros and expand them*/
 
+    /*scanning file loop - read file line by line and parse macros and expand them*/
     while (fgets(line, MAX_LINE_LEN, fileAs) != NULL) {
 
+        /* skip the line in the file if it is an empty line or a comment*/
+        if (IsEmptyOrComment(line) == 1) continue;
 
         /*cutting words from the whole line by "white" chars*/
         strcpy(tempLine, line);
@@ -55,8 +49,42 @@ int pre_assembler(const char *filename) {
             }
         }
 
+        /*check if the word is a closure of macro*/
+        else if (word != NULL && strcmp(word, "mcroend") == 0) {
+            isMacro = 0;
+            currentMacro = NULL;
+        }
+        /* add the macro line to the datastructure*/
+        else if (isMacro) {
+            if (currentMacro != NULL)
+                addLineToMacroNode(currentMacro, line);
+                }
+
+        else {
+            if (word!= NULL)
+                foundMacro = findMacroWithName(macroHeadList,word);
+            else
+                foundMacro = NULL;
+
+            if (foundMacro != NULL) {
+
+
+                lineAssistant = foundMacro -> lineHead;
+                while (lineAssistant != NULL) {
+                    fprintf(fileAm, "%s", lineAssistant -> lineContent);
+                    lineAssistant = lineAssistant -> next;
+                }
+            }
+            else {
+                /*the line isn't a macro*/
+                fprintf(fileAm, "%s", line);
+            }
+        }
+
+
 
     }
+    free(macroHeadList);
     fclose(fileAs);
     fclose(fileAm);
     return(1);
