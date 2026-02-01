@@ -2,6 +2,8 @@
 #include "pre_assembler.h"
 #include <string.h>
 #include <stdlib.h>
+
+#include "errors_messages.h"
 #include "macro_queues.h"
 #include "utils.h"
 
@@ -43,10 +45,21 @@ int pre_assembler(const char *filename) {
         if (word != NULL && strcmp(word, "mcro") == 0) {
             isMacro = 1;
              currMacroName = strtok(NULL, " \t\n");
-            if (currMacroName != NULL) {
+
+            /*check if the macro name isn't empty*/
+            if (currMacroName == NULL) {
+                printf("Error: macro name not found in file %s \n",filename);
+                freeMacroList(macroHeadList);
+                fclose(fileAs);
+                fclose(fileAm);
+                remove(strcat(strcpy(tempLine,filename),".am"));
+                return MACRO_NAME_NOT_FOUND;
+            }
+            /* TODO - create isLegalMacroName function */
+
                 printf("Macro Name: %s\n",currMacroName);
                 currentMacro = addMacroToNode(&macroHeadList,currMacroName);
-            }
+
         }
 
         /*check if the word is a closure of macro*/

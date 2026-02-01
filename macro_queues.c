@@ -77,3 +77,33 @@ void addLineToMacroNode(MacroNode *currMacro, char *line) {
     return NULL;
     }
 
+void freeMacroList(MacroNode *head) {
+    MacroNode *currMacro = head;
+    MacroNode *tempMacro;
+    MacroLine *currLine;
+    MacroLine *tempLine;
+
+    while (currMacro != NULL) {
+        /* free the list of current macro lines */
+        currLine = currMacro->lineHead;
+        while (currLine != NULL) {
+            tempLine = currLine;
+            currLine = currLine->next;
+
+            /* free the string that keep the line content  */
+            free(tempLine->lineContent);
+            /* free the datastructure of the line */
+            free(tempLine);
+        }
+
+        /* free the macro name */
+        free(currMacro->macroName);
+
+        /* keeping next macro before relasing the current one */
+        tempMacro = currMacro;
+        currMacro = currMacro->next;
+
+        /* free the data structure of the macro */
+        free(tempMacro);
+    }
+}
