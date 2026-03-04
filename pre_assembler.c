@@ -57,6 +57,16 @@ int pre_assembler(const char *filename) {
             }
             /* TODO - create isLegalMacroName function */
 
+            /*search if there is already a macro with this name */
+            if (findMacroWithName(macroHeadList,currMacroName) != NULL) {
+                printf("Error: macro %s already exists in file %s \n",currMacroName,filename);
+                freeMacroList(macroHeadList);
+                fclose(fileAs);
+                fclose(fileAm);
+                remove(strcat(strcpy(tempLine,filename),".am"));
+                return MACRO_NAME_ALREADY_EXISTS;
+            }
+
                 printf("Macro Name: %s\n",currMacroName);
                 currentMacro = addMacroToNode(&macroHeadList,currMacroName);
 
@@ -97,7 +107,7 @@ int pre_assembler(const char *filename) {
 
 
     }
-    free(macroHeadList);
+    freeMacroList(macroHeadList);
     fclose(fileAs);
     fclose(fileAm);
     return(1);
