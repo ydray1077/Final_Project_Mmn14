@@ -22,9 +22,9 @@ int main(int argc, char *argv[]) {
 
         pass_zero_result = pre_assembler(argv[index]);
 
-        if (pass_zero_result == 0) {
-            printf("Error: Failing to process file %s to pre_assembler. Skipping to next file.\n", argv[index]);
-            continue;
+        if (pass_zero_result != 1) {
+                printf("Error (Code %d): Failing to process file %s in pre_assembler. Skipping to next file.\n", pass_zero_result, argv[index]);
+                continue;
         }
 
     }
