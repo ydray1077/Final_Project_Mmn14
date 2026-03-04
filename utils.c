@@ -10,17 +10,19 @@
 
 
 int IsEmptyOrComment(char *line) {
-    char *p = line;
+    /* TODO   להתמודד עם שורת הערה שארוכה יותר מ80 תווים   */
+    char *pointer = line;
 
-    while (*p && isspace(*p)) p++;
 
-    if (*p == '\0' || *p == ';') return (1);
+    while (*pointer && isspace(*pointer)) pointer++;
+
+    if (*pointer == '\0' || *pointer == ';') return (1);
 
     return (0);
 }
 
 
-int OpenFiles(const char *file_name, FILE **p_as, FILE **p_am) {
+int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
     char *asName, *amName;
 
 
@@ -42,20 +44,52 @@ int OpenFiles(const char *file_name, FILE **p_as, FILE **p_am) {
     strcat(amName, ".am");
 
 
-    *p_as = fopen(asName, "r");
-    if (*p_as == NULL) {
+    *as_file = fopen(asName, "r");
+    if (*as_file == NULL) {
         printf("Error opening file %s.\n",amName);
         free(asName); free(amName);
         return(0);
     }
 
-    *p_am = fopen(amName, "w");
-    if (*p_am == NULL) {
+    *am_file = fopen(amName, "w");
+    if (*am_file == NULL) {
         printf("Error creating file %s.\n",amName);
-        fclose(*p_am);
+        fclose(*am_file);
         free(asName); free(amName);
         return(0);
     }
     free(asName); free(amName);
     return(1);
+}
+
+int isLegalMacroName(const char *name) {
+    int i;
+
+    /* reserved commands and directives */
+
+    const char *cmds[] = {"mov", "cmp", "add", "sub", "not", "clr", "lea", "inc", "dec", "jmp", "bne", "red", "prn", "jsr", "rts", "stop"};
+    const char *direvs[] = {"data", "string", "entry", "extern"};
+
+    /*checking the name isn't empty and start with letter*/
+    if (name == NULL || *name == '\0' || !isalpha(name[0])) return 0;
+
+    /*checking its include numbers and letters only */
+    for ( i=0; name[i] != '\0'; i++) if (!isalnum(name[i])) return 0;
+
+    /* checking if it is a name of a register */
+    if (strlen(name) == 2 && name[0] == 'r' && name[1]>= '0' && name[1] <= '7') {return 0;}
+
+    /*check if it is an existing command */
+    for ( i=0; name[i] != '\0'; i++) if (strcmp(name,cmds[i]) == 0) return 0;
+
+    /*check if it is an existing directive */
+    for ( i=0; name[i] != '\0'; i++) if (strcmp(name,direvs[i]) == 0) return 0;
+
+    /* check if it is a reserved word for declaring macros */
+    if (strcmp(name, "mcro") == 0 || strcmp(name, "mcroend") == 0) {
+        return 0;
+    }
+
+    /* name is legal!*/
+    return 1;
 }

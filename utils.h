@@ -2,8 +2,11 @@
 
 #ifndef UTILS_H
 #define UTILS_H
-int OpenFiles(const char *file_name, FILE **p_as, FILE **p_am);
+int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file);
 
 /*return 1 if the line is empty or it is a comment, else it's return 0*/
 int IsEmptyOrComment(char *line);
+
+/* check if the given name is valid for creating a macro */
+int IsLegalMacroName(char *name);
 #endif
