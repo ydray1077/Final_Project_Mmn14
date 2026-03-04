@@ -9,7 +9,7 @@
 
 #define VALID_NAME                       0  /* utils.c - pre_assembler()*/
 #define NAME_IS_EMPTY                    5  /* utils.c - pre_assembler()*/
-#define NAME_NOT_START_WITH_ALPHA        6  /* utils.c - pre_assembler()*/
+#define NAME_NOT_START_WITH_LETTER        6  /* utils.c - pre_assembler()*/
 #define NAME_CONTAINS_INVALID_CHARS      7  /* utils.c - pre_assembler()*/
 #define NAME_IS_REGISTER                 8  /* utils.c - pre_assembler()*/
 #define NAME_IS_COMMAND                  9  /* utils.c - pre_assembler()*/
