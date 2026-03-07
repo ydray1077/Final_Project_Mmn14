@@ -1,0 +1,65 @@
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include "symbol_table.h"
+
+
+SymbolNode* addSymbol(SymbolNode **head, const char *name, int value, SymbolType type) {
+    SymbolNode *newNode;
+
+    /* allocating memory for the new symbol, with a safety check */
+    newNode = (SymbolNode *) malloc(sizeof(SymbolNode));
+    if (newNode == NULL) {
+        printf("Error allocating memory for symbol node.\n");
+        return NULL;
+    }
+
+    /* allocating memory for the symbol name, with a safety check */
+    newNode->name = (char *)malloc(strlen(name)+1);
+    if (newNode->name == NULL) {
+        printf("Error allocating memory for symbol name.\n");
+        free(newNode);
+        return NULL;
+    }
+
+    strcpy(newNode->name, name);
+    newNode->value = value;
+    newNode->type = type;
+
+    /* link the node to the head of the list */
+    newNode->next = *head;
+    *head = newNode;
+
+
+    return newNode;
+
+}
+
+SymbolNode* findSymbol(SymbolNode *head, const char *name) {
+    SymbolNode *currSymbol   = head;
+
+    /* Search for the symbol in the symbol table */
+    while (currSymbol != NULL) {
+        if (strcmp(currSymbol->name, name) == 0) {
+            return currSymbol; /* Symbol found */
+        }
+        currSymbol = currSymbol->next;
+    }
+    return NULL; /* in case it is not found */
+
+}
+
+/* free all symbol nodes and their allocated names, from the most recent to the oldest entry*/
+void freeSymbolTable(SymbolNode *head) {
+    SymbolNode *currSymbol = head;
+    SymbolNode *tempSymbol;
+
+    while (currSymbol != NULL) {
+        tempSymbol = currSymbol;
+        currSymbol = currSymbol->next;
+
+        free(tempSymbol->name);
+        free(tempSymbol);
+    }
+}
+

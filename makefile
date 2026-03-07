@@ -59,6 +59,11 @@ utils.o: utils.c utils.h
 macro_queues.o: macro_queues.c macro_queues.h
 	$(CC) $(CFLAGS) -c macro_queues.c -o macro_queues.o
 
+# Compile symbol_table.c into symbol_table.o
+# Recompile if the header file changes
+symbol_table.o: symbol_table.c symbol_table.h
+	$(CC) $(CFLAGS) -c symbol_table.c -o symbol_table.o
+
 # Clean build artifacts (object files and executable)
 clean:
 ifeq ($(OS),Windows_NT)
