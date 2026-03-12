@@ -15,4 +15,7 @@
 #define NAME_IS_COMMAND                  9  /* utils.c - pre_assembler()*/
 #define NAME_IS_DIRECTIVE                10 /* utils.c - pre_assembler()*/
 #define NAME_IS_MACRO_KEYWORD            11 /* utils.c - pre_assembler()*/
+#define LABEL_ALREADY_EXISTS		     12
+#define LABEL_TOO_LONG                   13
+#define INVALID_DATA_PARAMETERS          14
 #endif /*MAMAN_14_ERRORS_MESSAGES_H */
