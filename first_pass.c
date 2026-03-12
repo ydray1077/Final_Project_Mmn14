@@ -1,6 +1,10 @@
 #include <stdio.h>
-
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include "first_pass.h"
 #include "errors_messages.h"
+#include "symbol_table.h"
 
 /* function that print all the errors of the first pass */
 void print_first_pass_errors(int line_number, int error_code) {
@@ -38,6 +42,52 @@ void print_first_pass_errors(int line_number, int error_code) {
 			break;
 		default:
 			printf("Unknown syntax error code.\n");
+
+	}
+
+	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC ) {
+		FILE *file;
+		char line[MAX_LINE_LENGTH];
+		int line_number = 0;
+		int errors_found = 0;
+
+		/*initialyze counters*/
+		*IC = INITIAL_IC;
+		*DC = 0;
+
+		file = fopen(filename, r);
+		if (file == NULL) {
+			return COUlD_NOT_OPEN_PROJECT_FILES;
+		}
+
+		while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
+			char word[MAX_LINE_LENGTH];
+			int i = 0;
+			int j = 0;
+			int is_label = 0;
+			char label[MAX_LINE_LENGTH] = {0};
+
+			line_number++;
+
+			while (isspace(line[i])) i++;
+
+
+			if ( line[i] == '\0' || line[i] == ';') continue;
+
+
+			while (!isspace(line[i]) && line[i] != '\0' && line[i] != ':') {
+				if ( j < MAX_LINE_LENGTH - 1) {
+					j++;
+					i++;
+					word[j] = line[i];
+				}
+				else {
+					i++;
+				}
+			}
+			word[j] = '\0';
+
+		}
 
 	}
 }

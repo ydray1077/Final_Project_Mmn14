@@ -15,10 +15,10 @@ TARGET = maman14
 EXE =
 
 # Source files of the project
-SRC = maman_14.c pre_assembler.c utils.c macro_queues.c
+SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c
 
 # Object files (one .o file for each .c file)
-OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o
+OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o
 
 # Detect Windows vs Linux
 ifeq ($(OS),Windows_NT)
@@ -66,9 +66,9 @@ symbol_table.o: symbol_table.c symbol_table.h
 
 # Clean build artifacts (object files and executable)
 clean:
-ifeq ($(OS),Windows_NT)
-	# Suppress error messages if files do not exist
-	$(RM) $(OBJS) $(TARGET)$(EXE) 2>NUL
-else
-	$(RM) $(OBJS) $(TARGET)$(EXE)
-endif
+		ifeq ($(OS),Windows_NT)
+			# Suppress error messages if files do not exist
+			$(RM) $(OBJS) $(TARGET)$(EXE) 2>NUL
+		else
+			$(RM) $(OBJS) $(TARGET)$(EXE)
+		endif
