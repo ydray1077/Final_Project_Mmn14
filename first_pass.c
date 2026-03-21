@@ -53,6 +53,8 @@ void print_first_pass_errors(int line_number, int error_code) {
 		int line_number = 0;
 		int errors_found = 0;
 		int temp_util_result = 0;
+		int comma_expected = 0;
+		int empty_data = 1;
 
 		/*initialyze counters*/
 		*IC = INITIAL_IC;
@@ -160,6 +162,55 @@ void print_first_pass_errors(int line_number, int error_code) {
 					}
 				}
 
+				else if (strcmp(command, ".data") == 0) {
+
+					comma_expected = 0;
+					empty_data = 1;
+
+
+					while (line[i] != '\0') {
+						if (isspace(line[i])) {
+							i++;
+							continue;
+						}
+						if (line[i] == ',') {
+							if (!comma_expected) {
+								print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+								errors_found = 1;
+								break;
+							}
+							comma_expected = 0;
+							i++;
+						}
+						else if (isdigit(line[i]) || line[i] == '+' || line[i] == '-') {
+
+							if (line[i] == '+' || line[i] == '-') i++;
+
+
+							if (!isdigit(line[i])) {
+								print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+								errors_found = 1;
+								break;
+							}
+
+							while (isdigit(line[i])) i++;
+
+							(*DC) ++;
+							comma_expected = 1;
+							empty_data = 0;
+						}
+						else {
+							print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+							errors_found = 1;
+							break;
+						}
+					}
+
+					if (empty_data || (!comma_expected && line[i] == '\0')) {
+						print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+						errors_found = 1;
+					}
+				}
 
 			}
 
