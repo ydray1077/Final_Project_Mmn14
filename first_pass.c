@@ -55,7 +55,7 @@ void print_first_pass_errors(int line_number, int error_code) {
 		*IC = INITIAL_IC;
 		*DC = 0;
 
-		file = fopen(filename, r);
+		file = fopen(filename, "r");
 		if (file == NULL) {
 			return COUlD_NOT_OPEN_PROJECT_FILES;
 		}
@@ -65,7 +65,8 @@ void print_first_pass_errors(int line_number, int error_code) {
 			int i = 0;
 			int j = 0;
 			int is_label = 0;
-			char label[MAX_LINE_LENGTH] = {0};
+			char label[MAX_LABEL_LENGTH] = {0};
+			char command[MAX_LINE_LENGTH] = {0};
 
 			line_number++;
 
@@ -74,20 +75,48 @@ void print_first_pass_errors(int line_number, int error_code) {
 
 			if ( line[i] == '\0' || line[i] == ';') continue;
 
+			/* extraction of the words in the line (stop if it's a label, end of line or space char) */
 
 			while (!isspace(line[i]) && line[i] != '\0' && line[i] != ':') {
-				if ( j < MAX_LINE_LENGTH - 1) {
+				if ( j < MAX_LABEL_LENGTH - 1) {
+					word[j] = line[i];
 					j++;
 					i++;
-					word[j] = line[i];
+
 				}
-				else {
-					i++;
-				}
+				else i++;
+
 			}
 			word[j] = '\0';
+
+			if (line[i] == ':') {
+				is_label = 1;
+				strncpy(label,word);
+			}
+
+			/* return the cursor back if the break didn't happen because of the ":" char so we will be able to read the line again */
+			if (!is_label) i -= j;
+
+			/* skip the space chars */
+			while (isspace) i++;
+
+			j = 0;
+			while (!isspace(line[i]) && line[i] != '\0') {
+				if ( j < MAX_LINE_LENGTH - 1) {
+					command[j] = line[i];
+					j++;
+					i++;
+
+				}
+				command[j] = '\0';
+
+
+
+			}
+
 
 		}
 
 	}
 }
+

@@ -5,6 +5,8 @@
 
 #define INITIAL_IC 100
 #define MAX_LINE_LENGTH 82
+#define MAX_LABEL_LENGTH 32
+
 
 /* make the first pass on the .am file
  * return 1 if sucess, 0 if failed. error causes will be printed
