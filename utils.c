@@ -62,13 +62,20 @@ int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
     return(1);
 }
 
-int IsLegalMacroName(const char *name) {
+int IsLegalMacroOrLabelName(const char *name) {
     int i;
+    int num_of_cmds;
+    int num_of_direvs;
+
 
     /* reserved commands and directives */
 
     const char *cmds[] = {"mov", "cmp", "add", "sub", "not", "clr", "lea", "inc", "dec", "jmp", "bne", "red", "prn", "jsr", "rts", "stop"};
     const char *direvs[] = {"data", "string", "entry", "extern"};
+
+    num_of_cmds = sizeof(cmds) / sizeof(cmds[0]);
+    num_of_direvs = sizeof(direvs) / sizeof(direvs[0]);
+
 
     /*checking the name isn't empty and start with letter*/
     if (name == NULL || *name == '\0') return NAME_IS_EMPTY;
@@ -83,10 +90,10 @@ int IsLegalMacroName(const char *name) {
     if (strlen(name) == 2 && name[0] == 'r' && name[1]>= '0' && name[1] <= '7') {return NAME_IS_REGISTER;}
 
     /*check if it is an existing command */
-    for ( i=0; name[i] != '\0'; i++) if (strcmp(name,cmds[i]) == 0) return NAME_IS_COMMAND;
+    for ( i=0; i < num_of_cmds; i++) if (strcmp(name,cmds[i]) == 0) return NAME_IS_COMMAND;
 
     /*check if it is an existing directive */
-    for ( i=0; name[i] != '\0'; i++) if (strcmp(name,direvs[i]) == 0) return NAME_IS_DIRECTIVE;
+    for ( i=0; i < num_of_direvs; i++) if (strcmp(name,direvs[i]) == 0) return NAME_IS_DIRECTIVE;
 
     /* check if it is a reserved word for declaring macros */
     if (strcmp(name, "mcro") == 0 || strcmp(name, "mcroend") == 0) {

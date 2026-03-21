@@ -8,5 +8,5 @@ int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file);
 int IsEmptyOrComment(char *line);
 
 /* check if the given name is valid for creating a macro */
-int IsLegalMacroName(const char *name);
+int IsLegalMacroOrLabelName(const char *name);
 #endif

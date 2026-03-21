@@ -5,6 +5,7 @@
 #include "first_pass.h"
 #include "errors_messages.h"
 #include "symbol_table.h"
+#include "utils.h"
 
 /* function that print all the errors of the first pass */
 void print_first_pass_errors(int line_number, int error_code) {
@@ -44,12 +45,14 @@ void print_first_pass_errors(int line_number, int error_code) {
 			printf("Unknown syntax error code.\n");
 
 	}
+}
 
 	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC ) {
 		FILE *file;
 		char line[MAX_LINE_LENGTH];
 		int line_number = 0;
 		int errors_found = 0;
+		int temp_util_result = 0;
 
 		/*initialyze counters*/
 		*IC = INITIAL_IC;
@@ -91,14 +94,22 @@ void print_first_pass_errors(int line_number, int error_code) {
 
 			if (line[i] == ':') {
 				is_label = 1;
-				strncpy(label,word);
+				strcpy(label,word);
+				i++;
+
+				temp_util_result = IsLegalMacroOrLabelName(label);
+				if (temp_util_result != VALID_NAME) {
+					print_first_pass_errors(line_number, temp_util_result);
+					errors_found = 1;
+					is_label =0;
+				}
 			}
 
 			/* return the cursor back if the break didn't happen because of the ":" char so we will be able to read the line again */
 			if (!is_label) i -= j;
 
 			/* skip the space chars */
-			while (isspace) i++;
+			while (isspace(line[i])) i++;
 
 			j = 0;
 			while (!isspace(line[i]) && line[i] != '\0') {
@@ -108,15 +119,52 @@ void print_first_pass_errors(int line_number, int error_code) {
 					i++;
 
 				}
-				command[j] = '\0';
+				else i++;
 
+			}
+			command[j] = '\0';
+
+			if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
+				if (is_label) {
+					addSymbol(symbole_table, label, *DC, SYM_DATA);
+				}
+
+				if (strcmp(command, ".string") == 0) {
+
+					/*check if the string start with (") char */
+					while (isspace(line[i])) i++;
+					if (line[i] != '\"') {
+						print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+						errors_found = 1;
+					}
+					else {
+
+						/* adding to the sum of the data counter */
+						i++;
+						while (line[i] != '\"' && line[i] != '\0') {
+							(*DC)++;
+							i++;
+						}
+
+						/* checking if we reach the end of the line without a closing quote */
+						if (line[i] != '\0') {
+							print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+							errors_found = 1;
+
+						}
+						else {
+							(*DC)++; /* considering the '/0 ' char */
+							i++;
+
+						}
+					}
+				}
 
 
 			}
 
-
 		}
 
 	}
-}
+
 
