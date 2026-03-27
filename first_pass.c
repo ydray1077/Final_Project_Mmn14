@@ -9,7 +9,7 @@
 
 /* function that print all the errors of the first pass */
 void print_first_pass_errors(int line_number, int error_code) {
-	printf("Error in line: %d", line_number);
+	printf("Error in line %d: ", line_number);
 	switch (error_code) {
 		case NAME_IS_EMPTY:
 			printf("Label name is empty. \n");
@@ -149,7 +149,7 @@ void print_first_pass_errors(int line_number, int error_code) {
 						}
 
 						/* checking if we reach the end of the line without a closing quote */
-						if (line[i] != '\0') {
+						if (line[i] == '\0') {
 							print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
 							errors_found = 1;
 
@@ -211,10 +211,53 @@ void print_first_pass_errors(int line_number, int error_code) {
 						errors_found = 1;
 					}
 				}
+			}
+			else if (strcmp(command, ".entry") == 0 || strcmp(command, ".extern") == 0) {
+				char operand_label[MAX_LABEL_LENGTH];
+				int validation_result;
+				if (is_label) {
+					printf("Warning in line %d: Label '%s' before %s directive is ignored.\n", line_number, label, command);
+				}
 
+				while (isspace(line[i])) i++;
+
+				j=0;
+				while (!isspace(line[i]) && line[i]!='\0') {
+					if (j < MAX_LABEL_LENGTH - 1) {
+						operand_label[j] = line[i];
+						j++;
+						i++;
+					}
+					else i++;
+				}
+				operand_label[j] = '\0';
+
+				validation_result = IsLegalMacroOrLabelName(operand_label);
+				if (validation_result != VALID_NAME) {
+					print_first_pass_errors(line_number, validation_result);
+					errors_found = 1;
+				}
+				else {
+					while (isspace(line[i])!=0) i++;
+
+
+
+					if (line[i]!='\0'){
+						print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+						errors_found = 1;
+					}
+
+					else {
+						if (strcmp(command, ".extern") == 0)
+							addSymbol(symbole_table, operand_label, 0, SYM_EXTERNAL);
+					}
+				}
 			}
 
+
 		}
+		fclose(file);
+		return errors_found;
 
 	}
 
