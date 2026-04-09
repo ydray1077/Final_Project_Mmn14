@@ -103,3 +103,21 @@ int IsLegalMacroOrLabelName(const char *name) {
     /* name is legal!*/
     return VALID_NAME;
 }
+
+/* determines the addressing mode of an operand. */
+int determineAddressingMode(char *operand) {
+    /* Immediate addressing mode */
+    if (operand[0] == '#') return 0;
+
+    /* relative addressing mode */
+    if (operand[0] == '%') return 2;
+
+    /* direct register addressing mode (check also if it writen correctly)*/
+    if (operand[0] == 'r' && isdigit(operand[1]) && operand[2] == '\0') {
+        int reg_num = operand[1] - '0';
+        if (reg_num >= 0 && reg_num <= 7) return 3;
+    }
+
+    /* if none of the above match, it's a label */
+    return 1;
+}

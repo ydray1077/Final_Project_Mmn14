@@ -9,4 +9,7 @@ int IsEmptyOrComment(char *line);
 
 /* check if the given name is valid for creating a macro */
 int IsLegalMacroOrLabelName(const char *name);
+
+/* determine the adressing mode of the operand */
+int determineAddressingMode(char *operand);
 #endif

@@ -6,9 +6,9 @@
 #include "errors_messages.h"
 #include "symbol_table.h"
 #include "utils.h"
-
+#include "instructions.h"
 /* function that print all the errors of the first pass */
-void print_first_pass_errors(int line_number, int error_code) {
+void printFirstPassErrors(int line_number, int error_code) {
 	printf("Error in line %d: ", line_number);
 	switch (error_code) {
 		case NAME_IS_EMPTY:
@@ -47,7 +47,135 @@ void print_first_pass_errors(int line_number, int error_code) {
 	}
 }
 
-	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC ) {
+/* * Main function to parse code instructions and encode them into the memory image.
+ * Handles label insertion, operand extraction, addressing mode determination,
+ * and bitwise encoding of the instruction words.
+ */
+void parseInstruction(char *line, int *i, char *command, int is_label, char *label,
+                       int *IC, int codeImage[], SymbolNode **symbole_table,
+                       int line_number, int *errors_found) {
+
+	const commandDef *cmd;
+	char op1[MAX_LABEL_LENGTH] = {0};
+	char op2[MAX_LABEL_LENGTH] = {0};
+	int opCount = 0;
+	int j = 0;
+	int srcMode = 0, destMode = 0;
+	int firstWord = 0;
+	char *currentOp;
+	int currentMode;
+	int k;
+	int regNum;
+
+
+    /* find the command in the instructions table */
+    cmd = get_command(command);
+    if (cmd == NULL) {
+        printf("Error in line %d: Unknown command '%s'\n", line_number, command);
+        *errors_found = 1;
+        return;
+    }
+
+    /* handle label declaration (if exists) */
+    if (is_label) {
+        /* Add label to the symbol table as a code symbol with the current IC */
+        addSymbol(symbole_table, label, *IC, SYM_CODE);
+    }
+
+    /* extract operands from the line */
+    while (isspace(line[*i])) (*i)++;
+
+    if (line[*i] != '\0') {
+        while (line[*i] != '\0' && line[*i] != ',' && !isspace(line[*i])) {
+            if (j < MAX_LABEL_LENGTH - 1) {
+	            op1[j] = line[(*i)];
+            	j++;
+            	(*i)++;
+            }
+
+            else (*i)++;
+        }
+        op1[j] = '\0';
+        opCount++;
+
+        while (isspace(line[*i])) (*i)++;
+
+        /* if a comma is found, extract the second operand */
+        if (line[*i] == ',') {
+            (*i)++;
+            while (isspace(line[*i])) (*i)++;
+            j = 0;
+            while (line[*i] != '\0' && !isspace(line[*i])) {
+                if (j < MAX_LABEL_LENGTH - 1) {
+	                op2[j] = line[(*i)];
+                	j++;
+                	(*i)++;
+                }
+                else (*i)++;
+            }
+            op2[j] = '\0';
+            opCount++;
+        }
+    }
+
+    /* check the validity number of provided operands against the command requirements */
+    if (opCount != cmd->expected_operands) {
+        printf("Error in line %d: Command '%s' expects %d operands, but got %d\n",
+               line_number, command, cmd->expected_operands, opCount);
+        *errors_found = 1;
+        return;
+    }
+
+    /* determine addressing modes for the operands */
+    if (opCount == 2) {
+        srcMode = determineAddressingMode(op1);
+        destMode = determineAddressingMode(op2);
+    } else if (opCount == 1) {
+        srcMode = 0; /* Commands with a single operand treat it as the destination */
+        destMode = determineAddressingMode(op1);
+    } else {
+        srcMode = 0;
+        destMode = 0;
+    }
+
+    /* encode the first instruction word using bitwise shifts */
+    /* Layout: Opcode (bits 8-11), Funct (bits 4-7), Source Mode (bits 2-3), Dest Mode (bits 0-1) */
+    firstWord = (cmd->opcode << 8) | (cmd->funct << 4) | (srcMode << 2) | (destMode);
+    codeImage[*IC] = firstWord; /* put in the code image array */
+    (*IC)++;
+
+	if (opCount >= 1) {
+		for (k = 0; k < opCount; k++) {
+			/* logic for selecting the correct operand */
+			if (opCount == 2) {
+				currentOp = (k == 0) ? op1 : op2;
+				currentMode = (k == 0) ? srcMode : destMode;
+			} else {
+				/* opCount == 1 */
+				currentOp = op1;
+				currentMode = destMode;
+			}
+
+			if (currentMode == 0) {
+				/* immediate addressing: convert string to integer, skipping the '#' */
+				codeImage[*IC] = atoi(currentOp + 1);
+				(*IC)++;
+			}
+			else if (currentMode == 3) {
+				/* register addressing: set the bit corresponding to the register number */
+				regNum = currentOp[1] - '0';
+				codeImage[*IC] = (1 << regNum);
+				(*IC)++;
+			}
+			else {
+				codeImage[*IC] = 0;
+				(*IC)++;
+			}
+        }
+    }
+}
+
+	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC, int codeImage[], int data_image[] ) {
 		FILE *file;
 		char line[MAX_LINE_LENGTH];
 		int line_number = 0;
@@ -94,14 +222,16 @@ void print_first_pass_errors(int line_number, int error_code) {
 			}
 			word[j] = '\0';
 
+			/* check if it is a  declaration of a label */
 			if (line[i] == ':') {
 				is_label = 1;
 				strcpy(label,word);
 				i++;
 
+				/* check the correctness of the label name */
 				temp_util_result = IsLegalMacroOrLabelName(label);
 				if (temp_util_result != VALID_NAME) {
-					print_first_pass_errors(line_number, temp_util_result);
+					printFirstPassErrors(line_number, temp_util_result);
 					errors_found = 1;
 					is_label =0;
 				}
@@ -136,25 +266,27 @@ void print_first_pass_errors(int line_number, int error_code) {
 					/*check if the string start with (") char */
 					while (isspace(line[i])) i++;
 					if (line[i] != '\"') {
-						print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+						printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 						errors_found = 1;
 					}
 					else {
 
-						/* adding to the sum of the data counter */
+						/* adding to the sum of the data counter and saving the char into the array */
 						i++;
 						while (line[i] != '\"' && line[i] != '\0') {
+							data_image[*DC] = line[i];
 							(*DC)++;
 							i++;
 						}
 
 						/* checking if we reach the end of the line without a closing quote */
 						if (line[i] == '\0') {
-							print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+							printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 							errors_found = 1;
 
 						}
 						else {
+							data_image[*DC] = '\0';
 							(*DC)++; /* considering the '/0 ' char */
 							i++;
 
@@ -175,39 +307,55 @@ void print_first_pass_errors(int line_number, int error_code) {
 						}
 						if (line[i] == ',') {
 							if (!comma_expected) {
-								print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+								printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 								errors_found = 1;
 								break;
 							}
 							comma_expected = 0;
 							i++;
 						}
+						/* situation cases that check the corectness of the signed number we wish to add to the data image */
 						else if (isdigit(line[i]) || line[i] == '+' || line[i] == '-') {
 
-							if (line[i] == '+' || line[i] == '-') i++;
+							char temp_num[30];
+							int t = 0;
+
+							if (line[i] == '+' || line[i] == '-') {
+								temp_num[t] = line[i];
+								t++;
+								i++;
+							}
 
 
 							if (!isdigit(line[i])) {
-								print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+								printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 								errors_found = 1;
 								break;
 							}
 
-							while (isdigit(line[i])) i++;
+							while (isdigit(line[i])) {
+								temp_num[t] = line[i];
+								t++;
+								i++;
+							}
 
+							/*adding the number the data image array with stop sign */
+							temp_num[t] = '\0';
+							data_image[*DC] = atoi(temp_num);
 							(*DC) ++;
 							comma_expected = 1;
 							empty_data = 0;
 						}
+						/* not a valid data value */
 						else {
-							print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+							printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 							errors_found = 1;
 							break;
 						}
 					}
 
 					if (empty_data || (!comma_expected && line[i] == '\0')) {
-						print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+						printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 						errors_found = 1;
 					}
 				}
@@ -234,7 +382,7 @@ void print_first_pass_errors(int line_number, int error_code) {
 
 				validation_result = IsLegalMacroOrLabelName(operand_label);
 				if (validation_result != VALID_NAME) {
-					print_first_pass_errors(line_number, validation_result);
+					printFirstPassErrors(line_number, validation_result);
 					errors_found = 1;
 				}
 				else {
@@ -243,7 +391,7 @@ void print_first_pass_errors(int line_number, int error_code) {
 
 
 					if (line[i]!='\0'){
-						print_first_pass_errors(line_number, INVALID_DATA_PARAMETERS);
+						printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
 						errors_found = 1;
 					}
 
@@ -260,5 +408,3 @@ void print_first_pass_errors(int line_number, int error_code) {
 		return errors_found;
 
 	}
-
-

@@ -15,10 +15,10 @@ TARGET = maman14
 EXE =
 
 # Source files of the project
-SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c
+SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c instructions.c
 
 # Object files (one .o file for each .c file)
-OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o
+OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o instructions.o
 
 # Detect Windows vs Linux
 ifeq ($(OS),Windows_NT)
@@ -63,6 +63,11 @@ macro_queues.o: macro_queues.c macro_queues.h
 # Recompile if the header file changes
 symbol_table.o: symbol_table.c symbol_table.h
 	$(CC) $(CFLAGS) -c symbol_table.c -o symbol_table.o
+
+# Compile instructions.c into instructions.o
+# Recompile if the header file changes
+instructions.o: instructions.c instructions.h
+	$(CC) $(CFLAGS) -c instructions.c -o instructions.o
 
 # Clean build artifacts (object files and executable)
 clean:
