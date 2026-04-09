@@ -405,6 +405,11 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 
 		}
 		fclose(file);
+
+		if (!errors_found) {
+			updateDataSymbols(*symbole_table, *IC);
+		}
+
 		return errors_found;
 
 	}

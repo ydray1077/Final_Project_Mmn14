@@ -63,3 +63,15 @@ void freeSymbolTable(SymbolNode *head) {
     }
 }
 
+/* updates the addresses of all data symbols at the end of the first pass. */
+void updateDataSymbols(SymbolNode *head, int finalIC) {
+    SymbolNode *current = head;
+
+    while (current != NULL) {
+        if (current->type == SYM_DATA) {
+            current->value += finalIC;
+        }
+        current = current->next;
+    }
+}
+

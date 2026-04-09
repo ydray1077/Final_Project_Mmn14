@@ -18,4 +18,6 @@ SymbolNode* findSymbol(SymbolNode *head, const char *name);
 
 void freeSymbolTable(SymbolNode *head);
 
+void updateDataSymbols(SymbolNode *head, int finalIC);
+
 #endif /*MAMAN_14_SYMBOL_TABLE_H*/
