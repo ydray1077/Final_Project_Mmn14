@@ -25,7 +25,8 @@ int IsEmptyOrComment(char *line) {
 int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
     char *asName, *amName;
 
-
+    *as_file = NULL;
+    *am_file = NULL;
     /* prepare the name of the files from main*/
 
     asName = (char *)malloc(strlen(file_name) + 4);
@@ -43,7 +44,7 @@ int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
     strcpy(amName, file_name);
     strcat(amName, ".am");
 
-
+    /* open the source file for reading */
     *as_file = fopen(asName, "r");
     if (*as_file == NULL) {
         printf("Error opening file %s.\n",amName);
@@ -51,10 +52,11 @@ int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
         return(0);
     }
 
+    /* create the output (.am) file for writing. */
     *am_file = fopen(amName, "w");
     if (*am_file == NULL) {
         printf("Error creating file %s.\n",amName);
-        fclose(*am_file);
+        fclose(*as_file);
         free(asName); free(amName);
         return(0);
     }
