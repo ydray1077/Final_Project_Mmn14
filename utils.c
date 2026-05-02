@@ -64,7 +64,7 @@ int open_files(const char *fileName, FILE **asFile, FILE **amFile) {
     return(1);
 }
 
-int is_legal_macro_or_label_name(const char *name) {
+int is_legal_macro_or_label_name(const char *name, const int allowUnderscore) {
     int i;
     int numOfCmds;
     int numOfDirevs;
@@ -85,8 +85,16 @@ int is_legal_macro_or_label_name(const char *name) {
     /* checking if the name start with a letter */
     if (!isalpha(name[0])) return NAME_NOT_START_WITH_LETTER;
 
-    /*checking its include numbers and letters only */
-    for ( i=0; name[i] != '\0'; i++) if (!isalnum(name[i])) return NAME_CONTAINS_INVALID_CHARS;
+    /* checking its include numbers and letters only (and underscores if we are in a macro) */
+    for (i = 0; name[i] != '\0'; i++) {
+        if (!isalnum(name[i])) {
+            /* checking if we are in a macro before decide rejecting the name */
+            if (allowUnderscore == 1 && name[i] == '_') {
+                continue; /* underscore is allowed, move to next char */
+            }
+            return NAME_CONTAINS_INVALID_CHARS;
+        }
+    }
 
     /* checking if it is a name of a register */
     if (strlen(name) == 2 && name[0] == 'r' && name[1]>= '0' && name[1] <= '7') {return NAME_IS_REGISTER;}
