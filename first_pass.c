@@ -299,7 +299,13 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 
 			if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
 				if (isLabel) {
-					add_symbol(symbole_table, label, *DC, SYM_DATA);
+					/* duplicate check before adding */
+					if (find_symbol(*symbole_table, label) != NULL) {
+						print_first_pass_errors(lineNumber, LABEL_ALREADY_EXISTS);
+						errorsFound = 1;
+					} else {
+						add_symbol(symbole_table, label, *DC, SYM_DATA);
+					}
 				}
 
 				if (strcmp(command, ".string") == 0) {
