@@ -9,7 +9,7 @@
 #define MAX_LINE_LEN 82
 
 
-int IsEmptyOrComment(char *line) {
+int is_empty_or_comment(char *line) {
     /* TODO   להתמודד עם שורת הערה שארוכה יותר מ80 תווים   */
     char *pointer = line;
 
@@ -22,15 +22,15 @@ int IsEmptyOrComment(char *line) {
 }
 
 
-int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
+int open_files(const char *fileName, FILE **asFile, FILE **amFile) {
     char *asName, *amName;
 
-    *as_file = NULL;
-    *am_file = NULL;
+    *asFile = NULL;
+    *amFile = NULL;
     /* prepare the name of the files from main*/
 
-    asName = (char *)malloc(strlen(file_name) + 4);
-    amName = (char *)malloc(strlen(file_name) + 4);
+    asName = (char *)malloc(strlen(fileName) + 4);
+    amName = (char *)malloc(strlen(fileName) + 4);
 
     if (asName == NULL || amName == NULL) {
         printf("Error allocating memory for asName/amName\n");
@@ -38,25 +38,25 @@ int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
         return COUlD_NOT_OPEN_PROJECT_FILES;
     }
 
-    strcpy(asName, file_name);
+    strcpy(asName, fileName);
     strcat(asName, ".as");
 
-    strcpy(amName, file_name);
+    strcpy(amName, fileName);
     strcat(amName, ".am");
 
     /* open the source file for reading */
-    *as_file = fopen(asName, "r");
-    if (*as_file == NULL) {
+    *asFile = fopen(asName, "r");
+    if (*asFile == NULL) {
         printf("Error opening file %s.\n",amName);
         free(asName); free(amName);
         return(0);
     }
 
     /* create the output (.am) file for writing. */
-    *am_file = fopen(amName, "w");
-    if (*am_file == NULL) {
+    *amFile = fopen(amName, "w");
+    if (*amFile == NULL) {
         printf("Error creating file %s.\n",amName);
-        fclose(*as_file);
+        fclose(*asFile);
         free(asName); free(amName);
         return(0);
     }
@@ -64,10 +64,10 @@ int OpenFiles(const char *file_name, FILE **as_file, FILE **am_file) {
     return(1);
 }
 
-int IsLegalMacroOrLabelName(const char *name) {
+int is_legal_macro_or_label_name(const char *name) {
     int i;
-    int num_of_cmds;
-    int num_of_direvs;
+    int numOfCmds;
+    int numOfDirevs;
 
 
     /* reserved commands and directives */
@@ -75,8 +75,8 @@ int IsLegalMacroOrLabelName(const char *name) {
     const char *cmds[] = {"mov", "cmp", "add", "sub", "not", "clr", "lea", "inc", "dec", "jmp", "bne", "red", "prn", "jsr", "rts", "stop"};
     const char *direvs[] = {"data", "string", "entry", "extern"};
 
-    num_of_cmds = sizeof(cmds) / sizeof(cmds[0]);
-    num_of_direvs = sizeof(direvs) / sizeof(direvs[0]);
+    numOfCmds = sizeof(cmds) / sizeof(cmds[0]);
+    numOfDirevs = sizeof(direvs) / sizeof(direvs[0]);
 
 
     /*checking the name isn't empty and start with letter*/
@@ -92,10 +92,10 @@ int IsLegalMacroOrLabelName(const char *name) {
     if (strlen(name) == 2 && name[0] == 'r' && name[1]>= '0' && name[1] <= '7') {return NAME_IS_REGISTER;}
 
     /*check if it is an existing command */
-    for ( i=0; i < num_of_cmds; i++) if (strcmp(name,cmds[i]) == 0) return NAME_IS_COMMAND;
+    for ( i=0; i < numOfCmds; i++) if (strcmp(name,cmds[i]) == 0) return NAME_IS_COMMAND;
 
     /*check if it is an existing directive */
-    for ( i=0; i < num_of_direvs; i++) if (strcmp(name,direvs[i]) == 0) return NAME_IS_DIRECTIVE;
+    for ( i=0; i < numOfDirevs; i++) if (strcmp(name,direvs[i]) == 0) return NAME_IS_DIRECTIVE;
 
     /* check if it is a reserved word for declaring macros */
     if (strcmp(name, "mcro") == 0 || strcmp(name, "mcroend") == 0) {
@@ -107,7 +107,7 @@ int IsLegalMacroOrLabelName(const char *name) {
 }
 
 /* determines the addressing mode of an operand. */
-int determineAddressingMode(char *operand) {
+int determine_addressing_mode(char *operand) {
     /* Immediate addressing mode */
     if (operand[0] == '#') return 0;
 
@@ -116,8 +116,8 @@ int determineAddressingMode(char *operand) {
 
     /* direct register addressing mode (check also if it writen correctly)*/
     if (operand[0] == 'r' && isdigit(operand[1]) && operand[2] == '\0') {
-        int reg_num = operand[1] - '0';
-        if (reg_num >= 0 && reg_num <= 7) return 3;
+        int regNum = operand[1] - '0';
+        if (regNum >= 0 && regNum <= 7) return 3;
     }
 
     /* if none of the above match, it's a label */

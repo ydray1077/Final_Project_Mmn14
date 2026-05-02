@@ -28,14 +28,14 @@ int pre_assembler(const char *filename) {
 
 
     /* return an error message if file doesn't open correctly */
-    if (!OpenFiles(filename,&fileAs,&fileAm)) return 0;
+    if (!open_files(filename,&fileAs,&fileAm)) return 0;
 
 
     /*scanning file loop - read file line by line and parse macros and expand them*/
     while (fgets(line, MAX_LINE_LEN, fileAs) != NULL) {
 
         /* skip the line in the file if it is an empty line or a comment*/
-        if (IsEmptyOrComment(line) == 1) continue;
+        if (is_empty_or_comment(line) == 1) continue;
 
         /*cutting words from the whole line by "white" chars*/
         strcpy(tempLine, line);
@@ -50,7 +50,7 @@ int pre_assembler(const char *filename) {
 
             /*check if the macro name isn't empty*/
             if (currMacroName != NULL) {
-                errorCode = IsLegalMacroOrLabelName(currMacroName);
+                errorCode = is_legal_macro_or_label_name(currMacroName);
                 if (errorCode != VALID_NAME) {
                     printf("Error in file %s: Invalid macro name '%s'. ", filename, currMacroName);
                     switch (errorCode) {
@@ -70,7 +70,7 @@ int pre_assembler(const char *filename) {
                             printf("Unknown naming error.\n"); break;
                     }
 
-                    freeMacroList(macroHeadList);
+                    free_macro_list(macroHeadList);
                     fclose(fileAs);
                     fclose(fileAm);
                     remove(strcat(strcpy(tempLine,filename),".am"));
@@ -79,21 +79,21 @@ int pre_assembler(const char *filename) {
 
 
                 /*search if there is already a macro with this name */
-                if (findMacroWithName(macroHeadList,currMacroName) != NULL) {
+                if (find_macro_with_name(macroHeadList,currMacroName) != NULL) {
                     printf("Error: macro %s already exists in file %s \n",currMacroName,filename);
-                    freeMacroList(macroHeadList);
+                    free_macro_list(macroHeadList);
                     fclose(fileAs);
                     fclose(fileAm);
                     remove(strcat(strcpy(tempLine,filename),".am"));
                     return MACRO_NAME_ALREADY_EXISTS;
                 }
                 printf("Macro Name: %s\n",currMacroName);
-                currentMacro = addMacroToNode(&macroHeadList,currMacroName);
+                currentMacro = add_macro_to_node(&macroHeadList,currMacroName);
             }
             else{
 
                 printf("Error: macro name not found in file %s \n",filename);
-                freeMacroList(macroHeadList);
+                free_macro_list(macroHeadList);
                 fclose(fileAs);
                 fclose(fileAm);
                 remove(strcat(strcpy(tempLine,filename),".am"));
@@ -112,12 +112,12 @@ int pre_assembler(const char *filename) {
         /* add the macro line to the datastructure*/
         else if (isMacro) {
             if (currentMacro != NULL)
-                addLineToMacroNode(currentMacro, line);
+                add_line_to_macro_node(currentMacro, line);
                 }
 
         else {
             if (word!= NULL)
-                foundMacro = findMacroWithName(macroHeadList,word);
+                foundMacro = find_macro_with_name(macroHeadList,word);
             else
                 foundMacro = NULL;
 
@@ -139,7 +139,7 @@ int pre_assembler(const char *filename) {
 
 
     }
-    freeMacroList(macroHeadList);
+    free_macro_list(macroHeadList);
     fclose(fileAs);
     fclose(fileAm);
     return(1);

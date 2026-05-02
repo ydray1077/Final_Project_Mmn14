@@ -1,8 +1,9 @@
 
-#ifndef MAMAN_14_MACRO_QUEUES_H
-#define MAMAN_14_MACRO_QUEUES_H
 
+#ifndef MACRO_QUEUES_H
+#define MACRO_QUEUES_H
 
+/* Data structure to hold the lines of a macro */
 typedef struct MacroLine {
     char *lineContent;
     struct MacroLine *next;
@@ -14,11 +15,11 @@ typedef struct MacroNode {
     struct MacroNode *next;
 }  MacroNode;
 
-MacroNode* addMacroToNode(MacroNode **head,char *macroName);
+MacroNode* add_macro_to_node(MacroNode **head,char *macroName);
 
-void addLineToMacroNode(MacroNode *currMacro, char *content);
+void add_line_to_macro_node(MacroNode *currMacro, char *content);
 
-MacroNode* findMacroWithName(MacroNode *head, char *name);
-void freeMacroList(MacroNode *head);
+MacroNode* find_macro_with_name(MacroNode *head, char *name);
+void free_macro_list(MacroNode *head);
 
 #endif

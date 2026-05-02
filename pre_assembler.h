@@ -1,11 +1,7 @@
 
-
-#ifndef MAMAN_14_PRE_ASSEMBLER_H
-#define MAMAN_14_PRE_ASSEMBLER_H
-
-int IsEmptyOrComment(char *line);
-
-
+#ifndef PRE_ASSEMBLER_H
+#define PRE_ASSEMBLER_H
 int pre_assembler(const char *filename);
 
+int is_empty_or_comment(char *line);
 #endif

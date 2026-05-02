@@ -3,7 +3,7 @@
 #include <string.h>
 #include "macro_queues.h"
 
-MacroNode* addMacroToNode(MacroNode **head, char *name) {
+MacroNode* add_macro_to_node(MacroNode **head, char *name) {
     MacroNode *newNode;
     newNode = (MacroNode *) malloc(sizeof(MacroNode));
     if (newNode == NULL) {
@@ -30,7 +30,7 @@ MacroNode* addMacroToNode(MacroNode **head, char *name) {
 
 }
 
-void addLineToMacroNode(MacroNode *currMacro, char *line) {
+void add_line_to_macro_node(MacroNode *currMacro, char *line) {
     MacroLine *newLine;
     MacroLine *p;
 
@@ -66,7 +66,7 @@ void addLineToMacroNode(MacroNode *currMacro, char *line) {
     }
 }
 
-    MacroNode* findMacroWithName(MacroNode *head, char *name) {
+    MacroNode* find_macro_with_name(MacroNode *head, char *name) {
         MacroNode *p = head;
         while (p != NULL) {
             if (strcmp(p->macroName,name) == 0) {
@@ -77,7 +77,7 @@ void addLineToMacroNode(MacroNode *currMacro, char *line) {
     return NULL;
     }
 
-void freeMacroList(MacroNode *head) {
+void free_macro_list(MacroNode *head) {
     MacroNode *currMacro = head;
     MacroNode *tempMacro;
     MacroLine *currLine;

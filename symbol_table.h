@@ -12,12 +12,12 @@ typedef struct SymbolNode {
 } SymbolNode;
 
 
-SymbolNode* addSymbol(SymbolNode **head, const char *name, int value, SymbolType type);
+SymbolNode* add_symbol(SymbolNode **head, const char *name, int value, SymbolType type);
 
-SymbolNode* findSymbol(SymbolNode *head, const char *name);
+SymbolNode* find_symbol(SymbolNode *head, const char *name);
 
-void freeSymbolTable(SymbolNode *head);
+void free_symbol_table(SymbolNode *head);
 
-void updateDataSymbols(SymbolNode *head, int finalIC);
+void update_data_symbols(SymbolNode *head, int finalIC);
 
 #endif /*MAMAN_14_SYMBOL_TABLE_H*/

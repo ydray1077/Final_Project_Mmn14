@@ -21,10 +21,10 @@
  *   IC         - pointer to the instruction counter (initialized inside)
  *   DC         - pointer to the data counter (initialized inside)
  *   codeImage  - array that will be filled with encoded instruction words
- *   data_image - array that will be filled with encoded data values
+ *   dataImage - array that will be filled with encoded data values
  *
  * Return 1 if sucess, 0 if failed. error causes will be printed.
  */
-int run_first_pass(const char *filename, SymbolNode **sym_table, int *IC, int *DC, int codeimage[], int data_image[] );
+int run_first_pass(const char *filename, SymbolNode **sym_table, int *IC, int *DC, int codeImage[], int dataImage[] );
 
 #endif /* MAMAN_14_FIRST_PASS_H */

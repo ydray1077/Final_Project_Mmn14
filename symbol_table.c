@@ -4,7 +4,7 @@
 #include "symbol_table.h"
 
 
-SymbolNode* addSymbol(SymbolNode **head, const char *name, int value, SymbolType type) {
+SymbolNode* add_symbol(SymbolNode **head, const char *name, int value, SymbolType type) {
     SymbolNode *newNode;
 
     /* allocating memory for the new symbol, with a safety check */
@@ -35,7 +35,7 @@ SymbolNode* addSymbol(SymbolNode **head, const char *name, int value, SymbolType
 
 }
 
-SymbolNode* findSymbol(SymbolNode *head, const char *name) {
+SymbolNode* find_symbol(SymbolNode *head, const char *name) {
     SymbolNode *currSymbol   = head;
 
     /* Search for the symbol in the symbol table */
@@ -50,7 +50,7 @@ SymbolNode* findSymbol(SymbolNode *head, const char *name) {
 }
 
 /* free all symbol nodes and their allocated names, from the most recent to the oldest entry*/
-void freeSymbolTable(SymbolNode *head) {
+void free_symbol_table(SymbolNode *head) {
     SymbolNode *currSymbol = head;
     SymbolNode *tempSymbol;
 
@@ -64,7 +64,7 @@ void freeSymbolTable(SymbolNode *head) {
 }
 
 /* updates the addresses of all data symbols at the end of the first pass. */
-void updateDataSymbols(SymbolNode *head, int finalIC) {
+void update_data_symbols(SymbolNode *head, int finalIC) {
     SymbolNode *current = head;
 
     while (current != NULL) {
@@ -74,4 +74,3 @@ void updateDataSymbols(SymbolNode *head, int finalIC) {
         current = current->next;
     }
 }
-

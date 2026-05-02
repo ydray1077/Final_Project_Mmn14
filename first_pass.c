@@ -7,9 +7,22 @@
 #include "symbol_table.h"
 #include "utils.h"
 #include "instructions.h"
+
+/* translate the number of the adressing method  for a clearier error message */
+static const char* mode_name(const int mode) {
+	switch (mode) {
+		case MODE_IMMEDIATE: return "immediate (#)";
+		case MODE_DIRECT:    return "direct (label)";
+		case MODE_RELATIVE:  return "relative (%)";
+		case MODE_REGISTER:  return "register (rN)";
+		default:             return "unknown";
+	}
+}
+
+
 /* function that print all the errors of the first pass */
-void printFirstPassErrors(int line_number, int error_code) {
-	printf("Error in line %d: ", line_number);
+void print_first_pass_errors(int lineNumber, int error_code) {
+	printf("Error in line %d: ", lineNumber);
 	switch (error_code) {
 		case NAME_IS_EMPTY:
 			printf("Label name is empty. \n");
@@ -51,9 +64,9 @@ void printFirstPassErrors(int line_number, int error_code) {
  * Handles label insertion, operand extraction, addressing mode determination,
  * and bitwise encoding of the instruction words.
  */
-void parseInstruction(char *line, int *i, char *command, int is_label, char *label,
+void parse_instruction(char *line, int *i, char *command, int isLabel, char *label,
                        int *IC, int codeImage[], SymbolNode **symbole_table,
-                       int line_number, int *errors_found) {
+                       int lineNumber, int *errorsFound) {
 
 	const commandDef *cmd;
 	char op1[MAX_LABEL_LENGTH] = {0};
@@ -71,15 +84,15 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
     /* find the command in the instructions table */
     cmd = get_command(command);
     if (cmd == NULL) {
-        printf("Error in line %d: Unknown command '%s'\n", line_number, command);
-        *errors_found = 1;
+        printf("Error in line %d: Unknown command '%s'\n", lineNumber, command);
+        *errorsFound = 1;
         return;
     }
 
     /* handle label declaration (if exists) */
-    if (is_label) {
+    if (isLabel) {
         /* Add label to the symbol table as a code symbol with the current IC */
-        addSymbol(symbole_table, label, *IC, SYM_CODE);
+        add_symbol(symbole_table, label, *IC, SYM_CODE);
     }
 
     /* extract operands from the line */
@@ -119,24 +132,46 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
     }
 
     /* check the validity number of provided operands against the command requirements */
-    if (opCount != cmd->expected_operands) {
+    if (opCount != cmd->expectedOperands) {
         printf("Error in line %d: Command '%s' expects %d operands, but got %d\n",
-               line_number, command, cmd->expected_operands, opCount);
-        *errors_found = 1;
+               lineNumber, command, cmd->expectedOperands, opCount);
+        *errorsFound = 1;
         return;
     }
 
     /* determine addressing modes for the operands */
     if (opCount == 2) {
-        srcMode = determineAddressingMode(op1);
-        destMode = determineAddressingMode(op2);
+        srcMode = determine_addressing_mode(op1);
+        destMode = determine_addressing_mode(op2);
     } else if (opCount == 1) {
         srcMode = 0; /* Commands with a single operand treat it as the destination */
-        destMode = determineAddressingMode(op1);
+        destMode = determine_addressing_mode(op1);
     } else {
         srcMode = 0;
         destMode = 0;
     }
+
+	if (cmd->expectedOperands == 2) {
+		if (!is_mode_allowed(cmd->allowedSrcModes, srcMode)) {
+			printf("Error in line %d: Command '%s' does not allow source addressing mode '%s' (operand: '%s')\n",
+				   lineNumber, command, mode_name(srcMode), op1);
+			*errorsFound = 1;
+			return;
+		}
+		if (!is_mode_allowed(cmd->allowedDstModes, destMode)) {
+			printf("Error in line %d: Command '%s' does not allow destination addressing mode '%s' (operand: '%s')\n",
+				   lineNumber, command, mode_name(destMode), op2);
+			*errorsFound = 1;
+			return;
+		}
+	} else if (cmd->expectedOperands == 1) {
+		if (!is_mode_allowed(cmd->allowedDstModes, destMode)) {
+			printf("Error in line %d: Command '%s' does not allow addressing mode '%s' for its operand '%s'\n",
+				   lineNumber, command, mode_name(destMode), op1);
+			*errorsFound = 1;
+			return;
+		}
+	}
 
     /* encode the first instruction word using bitwise shifts */
     /* Layout: Opcode (bits 8-11), Funct (bits 4-7), Source Mode (bits 2-3), Dest Mode (bits 0-1) */
@@ -175,14 +210,14 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
     }
 }
 
-	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC, int codeImage[], int data_image[] ) {
+	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC, int codeImage[], int dataImage[] ) {
 		FILE *file;
 		char line[MAX_LINE_LENGTH];
-		int line_number = 0;
-		int errors_found = 0;
-		int temp_util_result = 0;
-		int comma_expected = 0;
-		int empty_data = 1;
+		int lineNumber = 0;
+		int errorsFound = 0;
+		int tempUtilResult = 0;
+		int commaExpected = 0;
+		int emptyData = 1;
 
 		/*initialyze counters*/
 		*IC = INITIAL_IC;
@@ -197,11 +232,11 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 			char word[MAX_LINE_LENGTH];
 			int i = 0;
 			int j = 0;
-			int is_label = 0;
+			int isLabel = 0;
 			char label[MAX_LABEL_LENGTH] = {0};
 			char command[MAX_LINE_LENGTH] = {0};
 
-			line_number++;
+			lineNumber++;
 
 			while (isspace(line[i])) i++;
 
@@ -224,21 +259,21 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 
 			/* check if it is a  declaration of a label */
 			if (line[i] == ':') {
-				is_label = 1;
+				isLabel = 1;
 				strcpy(label,word);
 				i++;
 
 				/* check the correctness of the label name */
-				temp_util_result = IsLegalMacroOrLabelName(label);
-				if (temp_util_result != VALID_NAME) {
-					printFirstPassErrors(line_number, temp_util_result);
-					errors_found = 1;
-					is_label =0;
+				tempUtilResult = is_legal_macro_or_label_name(label);
+				if (tempUtilResult != VALID_NAME) {
+					print_first_pass_errors(lineNumber, tempUtilResult);
+					errorsFound = 1;
+					isLabel =0;
 				}
 			}
 
 			/* return the cursor back if the break didn't happen because of the ":" char so we will be able to read the line again */
-			if (!is_label) i -= j;
+			if (!isLabel) i -= j;
 
 			/* skip the space chars */
 			while (isspace(line[i])) i++;
@@ -257,8 +292,8 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 			command[j] = '\0';
 
 			if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
-				if (is_label) {
-					addSymbol(symbole_table, label, *DC, SYM_DATA);
+				if (isLabel) {
+					add_symbol(symbole_table, label, *DC, SYM_DATA);
 				}
 
 				if (strcmp(command, ".string") == 0) {
@@ -266,27 +301,27 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 					/*check if the string start with (") char */
 					while (isspace(line[i])) i++;
 					if (line[i] != '\"') {
-						printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-						errors_found = 1;
+						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+						errorsFound = 1;
 					}
 					else {
 
 						/* adding to the sum of the data counter and saving the char into the array */
 						i++;
 						while (line[i] != '\"' && line[i] != '\0') {
-							data_image[*DC] = line[i];
+							dataImage[*DC] = line[i];
 							(*DC)++;
 							i++;
 						}
 
 						/* checking if we reach the end of the line without a closing quote */
 						if (line[i] == '\0') {
-							printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-							errors_found = 1;
+							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+							errorsFound = 1;
 
 						}
 						else {
-							data_image[*DC] = '\0';
+							dataImage[*DC] = '\0';
 							(*DC)++; /* considering the '/0 ' char */
 							i++;
 
@@ -296,8 +331,8 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 
 				else if (strcmp(command, ".data") == 0) {
 
-					comma_expected = 0;
-					empty_data = 1;
+					commaExpected = 0;
+					emptyData = 1;
 
 
 					while (line[i] != '\0') {
@@ -306,12 +341,12 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 							continue;
 						}
 						if (line[i] == ',') {
-							if (!comma_expected) {
-								printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-								errors_found = 1;
+							if (!commaExpected) {
+								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+								errorsFound = 1;
 								break;
 							}
-							comma_expected = 0;
+							commaExpected = 0;
 							i++;
 						}
 						/* situation cases that check the corectness of the signed number we wish to add to the data image */
@@ -328,8 +363,8 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 
 
 							if (!isdigit(line[i])) {
-								printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-								errors_found = 1;
+								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+								errorsFound = 1;
 								break;
 							}
 
@@ -341,30 +376,30 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 
 							/*adding the number the data image array with stop sign */
 							temp_num[t] = '\0';
-							data_image[*DC] = atoi(temp_num);
+							dataImage[*DC] = atoi(temp_num);
 							(*DC) ++;
-							comma_expected = 1;
-							empty_data = 0;
+							commaExpected = 1;
+							emptyData = 0;
 						}
 						/* not a valid data value */
 						else {
-							printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-							errors_found = 1;
+							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+							errorsFound = 1;
 							break;
 						}
 					}
 
-					if (empty_data || (!comma_expected && line[i] == '\0')) {
-						printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-						errors_found = 1;
+					if (emptyData || (!commaExpected && line[i] == '\0')) {
+						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+						errorsFound = 1;
 					}
 				}
 			}
 			else if (strcmp(command, ".entry") == 0 || strcmp(command, ".extern") == 0) {
-				char operand_label[MAX_LABEL_LENGTH];
-				int validation_result;
-				if (is_label) {
-					printf("Warning in line %d: Label '%s' before %s directive is ignored.\n", line_number, label, command);
+				char operandLabel[MAX_LABEL_LENGTH];
+				int validationResult;
+				if (isLabel) {
+					printf("Warning in line %d: Label '%s' before %s directive is ignored.\n", lineNumber, label, command);
 				}
 
 				while (isspace(line[i])) i++;
@@ -372,18 +407,18 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 				j=0;
 				while (!isspace(line[i]) && line[i]!='\0') {
 					if (j < MAX_LABEL_LENGTH - 1) {
-						operand_label[j] = line[i];
+						operandLabel[j] = line[i];
 						j++;
 						i++;
 					}
 					else i++;
 				}
-				operand_label[j] = '\0';
+				operandLabel[j] = '\0';
 
-				validation_result = IsLegalMacroOrLabelName(operand_label);
-				if (validation_result != VALID_NAME) {
-					printFirstPassErrors(line_number, validation_result);
-					errors_found = 1;
+				validationResult = is_legal_macro_or_label_name(operandLabel);
+				if (validationResult != VALID_NAME) {
+					print_first_pass_errors(lineNumber, validationResult);
+					errorsFound = 1;
 				}
 				else {
 					while (isspace(line[i])!=0) i++;
@@ -391,25 +426,30 @@ void parseInstruction(char *line, int *i, char *command, int is_label, char *lab
 
 
 					if (line[i]!='\0'){
-						printFirstPassErrors(line_number, INVALID_DATA_PARAMETERS);
-						errors_found = 1;
+						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+						errorsFound = 1;
 					}
 
 					else {
 						if (strcmp(command, ".extern") == 0)
-							addSymbol(symbole_table, operand_label, 0, SYM_EXTERNAL);
+							add_symbol(symbole_table, operandLabel, 0, SYM_EXTERNAL);
 					}
 				}
+			}
+
+			/* if the command is not a directive, it must be an instruction */
+			else {
+				parse_instruction(line, &i, command, isLabel, label, IC, codeImage, symbole_table, lineNumber, &errorsFound);
 			}
 
 
 		}
 		fclose(file);
 
-		if (!errors_found) {
-			updateDataSymbols(*symbole_table, *IC);
+		if (!errorsFound) {
+			update_data_symbols(*symbole_table, *IC);
 		}
 
-		return errors_found;
+		return errorsFound;
 
 	}
