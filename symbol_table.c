@@ -4,8 +4,13 @@
 #include "symbol_table.h"
 
 
-SymbolNode* add_symbol(SymbolNode **head, const char *name, int value, SymbolType type) {
+SymbolNode* add_symbol(SymbolNode **head, const char *name,const int value, const SymbolType type) {
     SymbolNode *newNode;
+
+    /* duplicate check as duplicate names are not allowed */
+    if (find_symbol(*head, name) != NULL) {
+        return NULL;
+    }
 
     /* allocating memory for the new symbol, with a safety check */
     newNode = (SymbolNode *) malloc(sizeof(SymbolNode));

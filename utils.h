@@ -10,8 +10,8 @@ int is_empty_or_comment(char *line);
 /* check if the given name is valid for creating a macro or a label.
    allowUnderscore=1: '_' is permitted (for macro names).
    allowUnderscore=0: '_' is not permitted (for label names). */
-int is_legal_macro_or_label_name(const char *name, const int allowUnderscore);
+int is_legal_macro_or_label_name(const char *name,  int allowUnderscore);
 
-/* determine the adressing mode of the operand */
+/* determine the addressing mode of the operand */
 int determine_addressing_mode(char *operand);
 #endif

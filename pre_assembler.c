@@ -50,7 +50,7 @@ int pre_assembler(const char *filename) {
 
             /*check if the macro name isn't empty*/
             if (currMacroName != NULL) {
-                errorCode = is_legal_macro_or_label_name(currMacroName);
+                errorCode = is_legal_macro_or_label_name(currMacroName, 1);
                 if (errorCode != VALID_NAME) {
                     printf("Error in file %s: Invalid macro name '%s'. ", filename, currMacroName);
                     switch (errorCode) {

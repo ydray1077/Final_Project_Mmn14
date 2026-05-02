@@ -90,10 +90,16 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
     }
 
     /* handle label declaration (if exists) */
-    if (isLabel) {
-        /* Add label to the symbol table as a code symbol with the current IC */
-        add_symbol(symbole_table, label, *IC, SYM_CODE);
-    }
+	if (isLabel) {
+		/* duplicate check before adding the label to the symbol table */
+		if (find_symbol(*symbole_table, label) != NULL) {
+			print_first_pass_errors(lineNumber, LABEL_ALREADY_EXISTS);
+			*errorsFound = 1;
+		} else {
+			/* Add label to the symbol table as a code symbol with the current IC */
+			add_symbol(symbole_table, label, *IC, SYM_CODE);
+		}
+	}
 
     /* extract operands from the line */
     while (isspace(line[*i])) (*i)++;
@@ -264,7 +270,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 				i++;
 
 				/* check the correctness of the label name */
-				tempUtilResult = is_legal_macro_or_label_name(label);
+				tempUtilResult = is_legal_macro_or_label_name(label, 0);
 				if (tempUtilResult != VALID_NAME) {
 					print_first_pass_errors(lineNumber, tempUtilResult);
 					errorsFound = 1;
@@ -415,7 +421,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 				}
 				operandLabel[j] = '\0';
 
-				validationResult = is_legal_macro_or_label_name(operandLabel);
+				validationResult = is_legal_macro_or_label_name(operandLabel, 0);
 				if (validationResult != VALID_NAME) {
 					print_first_pass_errors(lineNumber, validationResult);
 					errorsFound = 1;
