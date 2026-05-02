@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "errors_messages.h"
+#include "first_pass.h"
 #define MAX_LINE_LEN 82
 
 
@@ -84,6 +85,9 @@ int is_legal_macro_or_label_name(const char *name, const int allowUnderscore) {
 
     /* checking if the name start with a letter */
     if (!isalpha(name[0])) return NAME_NOT_START_WITH_LETTER;
+
+    /* length check for label */
+    if (strlen(name) > MAX_LABEL_LENGTH) return LABEL_TOO_LONG;
 
     /* checking its include numbers and letters only (and underscores if we are in a macro) */
     for (i = 0; name[i] != '\0'; i++) {
