@@ -31,8 +31,15 @@ int main(int argc, char *argv[]) {
     for (; index < argc; index++) {
         printf("Working on file %s\n", argv[index]);
 
-        passZeroResult = pre_assembler(argv[index]);
+        /* reset state per file */
+        symbolTable = NULL;
+        ic = 0;
+        dc = 0;
+        memset(codeImage, 0, sizeof(codeImage));
+        memset(dataImage, 0, sizeof(dataImage));
 
+        /* pre-assembler level */
+        passZeroResult = pre_assembler(argv[index]);
         if (passZeroResult != 1) {
             printf("Error (Code %d): Failing to process file %s in pre_assembler. Skipping to next file.\n",
                    passZeroResult, argv[index]);
@@ -40,7 +47,32 @@ int main(int argc, char *argv[]) {
             continue;
         }
 
+        /* build .am filename for first pass input */
+        amFilename = (char *)malloc(strlen(argv[index]) + 4);
+        if (amFilename == NULL) {
+            printf("Error: memory allocation failed for .am filename of %s\n", argv[index]);
+            hadAnyError = 1;
+            continue;
+        }
+        strcpy(amFilename, argv[index]);
+        strcat(amFilename, ".am");
+
+        /* first pass level */
+        firstPassResult = run_first_pass(amFilename, &symbolTable, &ic, &dc, codeImage, dataImage);
+        free(amFilename);
+
+        if (firstPassResult != 1) {
+            printf("First pass failed for %s. Skipping to next file.\n", argv[index]);
+            hadAnyError = 1;
+            free_symbol_table(symbolTable);
+            continue;
+        }
+
+        /* TODO: second pass goes here (step 5) */
+
+        /* clean symbol table for this file */
+        free_symbol_table(symbolTable);
     }
+
     return hadAnyError ? 1 : 0;
-    printf("hello");
 }
