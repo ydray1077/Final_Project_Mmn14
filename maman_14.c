@@ -1,15 +1,24 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "utils.h"
 #include "errors_messages.h"
 #include "pre_assembler.h"
+#include "first_pass.h"
+#include "symbol_table.h"
 
 int main(int argc, char *argv[]) {
 
     int index = 1;
-    int passZeroResult = 0;
     int hadAnyError = 0;
-
+    int passZeroResult = 0;
+    int firstPassResult = 0;
+    int ic = 0;
+    int dc = 0;
+    int codeImage[MEMORY_SIZE] = {0};
+    int dataImage[MEMORY_SIZE] = {0};
+    SymbolNode *symbolTable = NULL;
+    char *amFilename = NULL;
     if (argc < 2) {
         printf("Error (%d): no input file provided", NO_INPUT_FILE_PROVIDED);
         return NO_INPUT_FILE_PROVIDED;
