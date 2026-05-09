@@ -6,6 +6,9 @@
 /* Initial value of the Instruction Counter, as required  */
 #define INITIAL_IC 100
 
+/* Total memory size of the machine */
+#define MEMORY_SIZE 4096
+
 /* Maximum line length is 80 characters; +1 for newline, +1 for null terminator */
 #define MAX_LINE_LENGTH 82
 
