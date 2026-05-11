@@ -24,11 +24,10 @@ else
 endif
 
 # Source files of the project
-SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c instructions.c
+SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c instructions.c first_pass.c code_word.c
 
 # Object files (one .o file for each .c file)
-OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o instructions.o
-
+OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o instructions.o first_pass.o code_word.o
 # Default target: build the executable
 all: $(TARGET)$(EXE)
 
@@ -56,9 +55,18 @@ macro_queues.o: macro_queues.c macro_queues.h
 symbol_table.o: symbol_table.c symbol_table.h
 	$(CC) $(CFLAGS) -c symbol_table.c -o symbol_table.o
 
+# Compile code_word.c into code_word.o
+code_word.o: code_word.c code_word.h
+	$(CC) $(CFLAGS) -c code_word.c -o code_word.o
+
 # Compile instructions.c into instructions.o
 instructions.o: instructions.c instructions.h
 	$(CC) $(CFLAGS) -c instructions.c -o instructions.o
+
+# Compile first_pass.c into first_pass.o
+first_pass.o: first_pass.c first_pass.h symbol_table.h errors_messages.h utils.h instructions.h
+	$(CC) $(CFLAGS) -c first_pass.c -o first_pass.o
+
 
 # Clean build artifacts (object files and executable)
 clean:
