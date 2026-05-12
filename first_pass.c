@@ -65,8 +65,8 @@ void print_first_pass_errors(int lineNumber, int error_code) {
  * and bitwise encoding of the instruction words.
  */
 void parse_instruction(char *line, int *i, char *command, int isLabel, char *label,
-                       int *IC, int codeImage[], SymbolNode **symbole_table,
-                       int lineNumber, int *errorsFound) {
+					   int *IC, CodeWord codeImage[], SymbolNode **symbole_table,
+					   int lineNumber, int *errorsFound) {
 
 	const commandDef *cmd;
 	char op1[MAX_LABEL_LENGTH] = {0};
@@ -182,7 +182,8 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
     /* encode the first instruction word using bitwise shifts */
     /* Layout: Opcode (bits 8-11), Funct (bits 4-7), Source Mode (bits 2-3), Dest Mode (bits 0-1) */
     firstWord = (cmd->opcode << 8) | (cmd->funct << 4) | (srcMode << 2) | (destMode);
-    codeImage[*IC] = firstWord; /* put in the code image array */
+	codeImage[*IC].value = firstWord;   /* put in the code image array */
+	codeImage[*IC].are   = 'A';         /* first word is always absolute */
     (*IC)++;
 
 	if (opCount >= 1) {
@@ -199,24 +200,27 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 
 			if (currentMode == 0) {
 				/* immediate addressing: convert string to integer, skipping the '#' */
-				codeImage[*IC] = atoi(currentOp + 1);
+				codeImage[*IC].value = atoi(currentOp + 1);
+				codeImage[*IC].are   = 'A';
 				(*IC)++;
 			}
 			else if (currentMode == 3) {
 				/* register addressing: set the bit corresponding to the register number */
 				regNum = currentOp[1] - '0';
-				codeImage[*IC] = (1 << regNum);
+				codeImage[*IC].value = (1 << regNum);
+				codeImage[*IC].are   = 'A';
 				(*IC)++;
 			}
 			else {
-				codeImage[*IC] = 0;
+				codeImage[*IC].value = 0;
+				codeImage[*IC].are   = 'A';   /* second pass will set the real value and ARE */
 				(*IC)++;
 			}
         }
     }
 }
 
-	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC, int codeImage[], int dataImage[] ) {
+	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC, CodeWord codeImage[], int dataImage[] ) {
 		FILE *file;
 		char line[MAX_LINE_LENGTH];
 		int lineNumber = 0;

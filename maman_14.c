@@ -6,6 +6,7 @@
 #include "pre_assembler.h"
 #include "first_pass.h"
 #include "symbol_table.h"
+#include "code_word.h"
 
 int main(int argc, char *argv[]) {
 
@@ -15,7 +16,7 @@ int main(int argc, char *argv[]) {
     int firstPassResult = 0;
     int ic = 0;
     int dc = 0;
-    int codeImage[MEMORY_SIZE] = {0};
+    CodeWord codeImage[MEMORY_SIZE] = {{0}};
     int dataImage[MEMORY_SIZE] = {0};
     SymbolNode *symbolTable = NULL;
     char *amFilename = NULL;

@@ -2,6 +2,7 @@
 #define MAMAN_14_FIRST_PASS_H
 
 #include "symbol_table.h"
+#include "code_word.h"
 
 /* Initial value of the Instruction Counter, as required  */
 #define INITIAL_IC 100
@@ -28,6 +29,6 @@
  *
  * Return 1 if sucess, 0 if failed. error causes will be printed.
  */
-int run_first_pass(const char *filename, SymbolNode **sym_table, int *IC, int *DC, int codeImage[], int dataImage[] );
+int run_first_pass(const char *filename, SymbolNode **sym_table, int *IC, int *DC, CodeWord codeImage[], int dataImage[] );
 
 #endif /* MAMAN_14_FIRST_PASS_H */

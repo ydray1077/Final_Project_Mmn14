@@ -24,11 +24,9 @@ else
 endif
 
 # Source files of the project
-SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c instructions.c first_pass.c code_word.c
-
+SRC = maman_14.c pre_assembler.c utils.c macro_queues.c symbol_table.c instructions.c first_pass.c code_word.c external_refs.c second_pass.c
 # Object files (one .o file for each .c file)
-OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o instructions.o first_pass.o code_word.o
-# Default target: build the executable
+OBJS = maman_14.o pre_assembler.o utils.o macro_queues.o symbol_table.o instructions.o first_pass.o code_word.o external_refs.o second_pass.o# Default target: build the executable
 all: $(TARGET)$(EXE)
 
 # Link all object files into the final executable
@@ -36,7 +34,7 @@ $(TARGET)$(EXE): $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)$(EXE)
 
 # Compile maman_14.c into maman_14.o
-maman_14.o: maman_14.c utils.h errors_messages.h pre_assembler.h
+maman_14.o: maman_14.c utils.h errors_messages.h pre_assembler.h first_pass.h symbol_table.h code_word.h
 	$(CC) $(CFLAGS) -c maman_14.c -o maman_14.o
 
 # Compile pre_assembler.c into pre_assembler.o
@@ -64,8 +62,16 @@ instructions.o: instructions.c instructions.h
 	$(CC) $(CFLAGS) -c instructions.c -o instructions.o
 
 # Compile first_pass.c into first_pass.o
-first_pass.o: first_pass.c first_pass.h symbol_table.h errors_messages.h utils.h instructions.h
+first_pass.o: first_pass.c first_pass.h symbol_table.h errors_messages.h utils.h instructions.h code_word.h
 	$(CC) $(CFLAGS) -c first_pass.c -o first_pass.o
+
+# Compile external_refs.c into external_refs.o
+external_refs.o: external_refs.c external_refs.h
+	$(CC) $(CFLAGS) -c external_refs.c -o external_refs.o
+
+# Compile second_pass.c into second_pass.o
+second_pass.o: second_pass.c second_pass.h symbol_table.h external_refs.h code_word.h first_pass.h errors_messages.h utils.h
+	$(CC) $(CFLAGS) -c second_pass.c -o second_pass.o
 
 
 # Clean build artifacts (object files and executable)

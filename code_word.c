@@ -1,6 +1,6 @@
 #include "code_word.h"
 
-/* ARE כתו → ARE כ-2 ביט. ערך ברירת מחדל 0 (Absolute) על קלט לא חוקי. */
+/* ARE as char to ARE as 2 bits. if the char is not legal we return 0 as a safe default value.*/
 int are_char_to_bits(const char are) {
     switch (are) {
         case 'A': return 0;   /* 00 */
@@ -18,7 +18,3 @@ char are_bits_to_char(const int bits) {
         default: return 'A';  /* two bits on (11) isn't legal, return default */
     }
 }
-
-/* take 10 bits content + ARE char and build the 12 bits word.
-* the 10 bits go to the upper part, the 2 ARE bits to the lower part.
-*/
