@@ -15,7 +15,10 @@
 #define NAME_IS_COMMAND                  9  /* utils.c - pre_assembler()*/
 #define NAME_IS_DIRECTIVE                10 /* utils.c - pre_assembler()*/
 #define NAME_IS_MACRO_KEYWORD            11 /* utils.c - pre_assembler()*/
-#define LABEL_ALREADY_EXISTS		     12
-#define LABEL_TOO_LONG                   13
+#define LABEL_ALREADY_EXISTS		     12 /* first_pass.c - parse_instruction()*/
+#define LABEL_TOO_LONG                   13 /* first_pass.c - parse_instruction()*/
 #define INVALID_DATA_PARAMETERS          14
+#define ENTRY_SYMBOL_NOT_FOUND           15  /* .entry refers to symbol that not in table */
+#define ENTRY_ON_EXTERNAL                16  /* .entry on a symbol that is also .extern */
+#define ENTRY_NO_OPERAND                 17  /* .entry without label after it */
 #endif /*MAMAN_14_ERRORS_MESSAGES_H */

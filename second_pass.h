@@ -5,6 +5,7 @@
 #include "external_refs.h"
 #include "code_word.h"
 
+
 /* run the second pass over the .am file - after the first pass already
  * build the symbol table.
  *
