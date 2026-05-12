@@ -10,12 +10,13 @@
  * TODO : resolve operands of type label and update codeImage + externalRefs
  */
 
-int run_second_pass(const char *filename, const SymbolNode *symTable, const int ic,
+int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
                     CodeWord codeImage[], ExternalRef **externalRefs) {
     char line[MAX_LINE_LENGTH];
     int lineNumber = 0;
-    const int errorsFound = 0;
-    const int currentInstructionAddress = INITIAL_IC;
+    int errorsFound = 0;
+    int currentInstructionAddress = INITIAL_IC;
+    FILE *file;
 
     (void)symTable;
     (void)ic;
@@ -23,7 +24,7 @@ int run_second_pass(const char *filename, const SymbolNode *symTable, const int 
     (void)externalRefs;
     (void)currentInstructionAddress;
 
-    FILE *file = fopen(filename, "r");
+    file = fopen(filename, "r");
     if (file == NULL) {
         printf("Error: cannot open file %s for second pass.\n", filename);
         return 0;

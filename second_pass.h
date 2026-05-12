@@ -26,7 +26,6 @@
  *
  * return 1 if success, 0 if any error was found. errors print to stdout.
  */
-int run_second_pass(const char *filename, const SymbolNode *symTable, const int ic,
+int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
                     CodeWord codeImage[], ExternalRef **externalRefs);
-
 #endif /* MAMAN_14_SECOND_PASS_H */
