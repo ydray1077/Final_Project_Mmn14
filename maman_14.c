@@ -5,6 +5,8 @@
 #include "errors_messages.h"
 #include "pre_assembler.h"
 #include "first_pass.h"
+#include "second_pass.h"
+#include "external_refs.h"
 #include "symbol_table.h"
 #include "code_word.h"
 
@@ -14,11 +16,13 @@ int main(int argc, char *argv[]) {
     int hadAnyError = 0;
     int passZeroResult = 0;
     int firstPassResult = 0;
+    int secondPassResult = 0;
     int ic = 0;
     int dc = 0;
     CodeWord codeImage[MEMORY_SIZE] = {{0}};
     int dataImage[MEMORY_SIZE] = {0};
     SymbolNode *symbolTable = NULL;
+    ExternalRef *externalRefs = NULL;
     char *amFilename = NULL;
     if (argc < 2) {
         printf("Error (%d): no input file provided", NO_INPUT_FILE_PROVIDED);
@@ -34,6 +38,7 @@ int main(int argc, char *argv[]) {
 
         /* reset state per file */
         symbolTable = NULL;
+        externalRefs = NULL;
         ic = 0;
         dc = 0;
         memset(codeImage, 0, sizeof(codeImage));
@@ -60,19 +65,32 @@ int main(int argc, char *argv[]) {
 
         /* first pass level */
         firstPassResult = run_first_pass(amFilename, &symbolTable, &ic, &dc, codeImage, dataImage);
-        free(amFilename);
 
         if (firstPassResult != 1) {
             printf("First pass failed for %s. Skipping to next file.\n", argv[index]);
             hadAnyError = 1;
+            free(amFilename);
             free_symbol_table(symbolTable);
             continue;
         }
 
-        /* TODO: second pass goes here (step 5) */
+        /* second pass level */
+        secondPassResult = run_second_pass(amFilename, symbolTable, ic, codeImage, &externalRefs);
+        free(amFilename);
 
-        /* clean symbol table for this file */
+        if (secondPassResult != 1) {
+            printf("Second pass failed for %s. Skipping to next file.\n", argv[index]);
+            hadAnyError = 1;
+            free_symbol_table(symbolTable);
+            free_external_refs(externalRefs);
+            continue;
+        }
+
+        /* TODO: step 6 - write output files .ob / .ent / .ext */
+
+        /* clean per-file state */
         free_symbol_table(symbolTable);
+        free_external_refs(externalRefs);
     }
 
     return hadAnyError ? 1 : 0;

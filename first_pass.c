@@ -245,6 +245,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 			int isLabel = 0;
 			char label[MAX_LABEL_LENGTH] = {0};
 			char command[MAX_LINE_LENGTH] = {0};
+			int actualLabelLength = 0;
 
 			lineNumber++;
 
@@ -256,14 +257,12 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 			/* extraction of the words in the line (stop if it's a label, end of line or space char) */
 
 			while (!isspace(line[i]) && line[i] != '\0' && line[i] != ':') {
-				if ( j < MAX_LABEL_LENGTH - 1) {
+				if (j < MAX_LABEL_LENGTH - 1) {
 					word[j] = line[i];
 					j++;
-					i++;
-
 				}
-				else i++;
-
+				actualLabelLength++;
+				i++;
 			}
 			word[j] = '\0';
 
@@ -273,12 +272,22 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 				strcpy(label,word);
 				i++;
 
-				/* check the correctness of the label name */
-				tempUtilResult = is_legal_macro_or_label_name(label, 0);
-				if (tempUtilResult != VALID_NAME) {
-					print_first_pass_errors(lineNumber, tempUtilResult);
+				/* check actual length first - the buffer can truncate long labels,
+				 * so we use actualLabelLength to catch labels that don't fit.
+				 */
+				if (actualLabelLength >= MAX_LABEL_LENGTH) {
+					print_first_pass_errors(lineNumber, LABEL_TOO_LONG);
 					errorsFound = 1;
-					isLabel =0;
+					isLabel = 0;
+				}
+				else {
+					/* check the correctness of the label name */
+					tempUtilResult = is_legal_macro_or_label_name(label, 0);
+					if (tempUtilResult != VALID_NAME) {
+						print_first_pass_errors(lineNumber, tempUtilResult);
+						errorsFound = 1;
+						isLabel = 0;
+					}
 				}
 			}
 
