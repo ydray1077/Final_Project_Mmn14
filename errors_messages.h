@@ -21,4 +21,6 @@
 #define ENTRY_SYMBOL_NOT_FOUND           15  /* .entry refers to symbol that not in table */
 #define ENTRY_ON_EXTERNAL                16  /* .entry on a symbol that is also .extern */
 #define ENTRY_NO_OPERAND                 17  /* .entry without label after it */
+#define SYMBOL_NOT_FOUND_IN_OPERAND      18  /* operand label not in symbol table */
+#define RELATIVE_ON_EXTERNAL             19  /* relative addressing (%) on external symbol */
 #endif /*MAMAN_14_ERRORS_MESSAGES_H */

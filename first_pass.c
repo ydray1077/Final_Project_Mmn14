@@ -466,6 +466,12 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 			update_data_symbols(*symbole_table, *IC);
 		}
 
-		return errorsFound;
+	if (errorsFound) {
+		return 0;
+	} else {
+		return 1;
+	}
+
+
 
 	}

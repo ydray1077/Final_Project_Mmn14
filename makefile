@@ -70,7 +70,7 @@ external_refs.o: external_refs.c external_refs.h
 	$(CC) $(CFLAGS) -c external_refs.c -o external_refs.o
 
 # Compile second_pass.c into second_pass.o
-second_pass.o: second_pass.c second_pass.h symbol_table.h external_refs.h code_word.h first_pass.h errors_messages.h utils.h
+second_pass.o: second_pass.c second_pass.h symbol_table.h external_refs.h code_word.h first_pass.h errors_messages.h utils.h instructions.h
 	$(CC) $(CFLAGS) -c second_pass.c -o second_pass.o
 
 
