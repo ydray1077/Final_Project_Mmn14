@@ -55,12 +55,53 @@ static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const i
     return 1;
 }
 
-/* TODO 6.ג: write the .ent file - one line for every SYM_ENTRY in the table.
- * skip the file totally when there are no entries.
+/* write the .ent file - one line per SYM_ENTRY in the symbol table.
+ * format: name [space] address  (4 digit decimal)
+ * if no entries exist, the file is not created at all.
  */
 static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
-    (void)baseFilename;
-    (void)symTable;
+    char *entFilename;
+    FILE *entFile;
+    SymbolNode *curr;
+    int hasEntries = 0;
+
+    /* first pass on the table - check if there is any entry at all */
+    for (curr = symTable; curr != NULL; curr = curr->next) {
+        if (curr->type == SYM_ENTRY) {
+            hasEntries = 1;
+            break;
+        }
+    }
+
+    if (!hasEntries) {
+        return 1;   /* nothing to write - the file is not needed */
+    }
+
+    /* build the .ent filename: baseFilename + ".ent" */
+    entFilename = (char *)malloc(strlen(baseFilename) + 5);
+    if (entFilename == NULL) {
+        printf("Error: memory allocation failed for .ent filename.\n");
+        return 0;
+    }
+    strcpy(entFilename, baseFilename);
+    strcat(entFilename, ".ent");
+
+    entFile = fopen(entFilename, "w");
+    if (entFile == NULL) {
+        printf("Error: cannot create file %s.\n", entFilename);
+        free(entFilename);
+        return 0;
+    }
+
+    /* second pass on the table - write one line per entry symbol */
+    for (curr = symTable; curr != NULL; curr = curr->next) {
+        if (curr->type == SYM_ENTRY) {
+            fprintf(entFile, "%s %04d\n", curr->name, curr->value);
+        }
+    }
+
+    fclose(entFile);
+    free(entFilename);
     return 1;
 }
 
