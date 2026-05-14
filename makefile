@@ -77,7 +77,7 @@ second_pass.o: second_pass.c second_pass.h symbol_table.h external_refs.h code_w
 	$(CC) $(CFLAGS) -c second_pass.c -o second_pass.o
 
 # Compile output.c into output.o
-output.o: output.c output.h symbol_table.h external_refs.h code_word.h
+output.o: output.c output.h symbol_table.h external_refs.h code_word.h first_pass.h
 	$(CC) $(CFLAGS) -c output.c -o output.o
 
 

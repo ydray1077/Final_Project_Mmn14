@@ -2,15 +2,56 @@
 #include <stdlib.h>
 #include <string.h>
 #include "output.h"
+#include "first_pass.h"
 
-/* TODO 6.ב: write the .ob file - header line + code section + data section. */
+/* write the .ob file - the machine code.
+ * format:
+ *   header line: IC-100 [tab] DC  (both decimal)
+ *   for every code word from INITIAL_IC up to ic-1:
+ *     address [space] value   (address: 4 digit decimal, value: 3 digit hex)
+ *   for every data word from 0 up to dc-1:
+ *     address [space] value   (address = ic + index, value: 3 digit hex)
+ *
+ * we mask the value with 0xFFF to handle negative numbers as
+ * 12 bit two's complement (like -5 becomes 0xFFB).
+ */
 static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const int ic,
                          int dataImage[], const int dc) {
-    (void)baseFilename;
-    (void)codeImage;
-    (void)ic;
-    (void)dataImage;
-    (void)dc;
+    char *obFilename;
+    FILE *obFile;
+    int addr;
+
+    /* build the .ob filename: baseFilename + ".ob" */
+    obFilename = (char *)malloc(strlen(baseFilename) + 4);
+    if (obFilename == NULL) {
+        printf("Error: memory allocation failed for .ob filename.\n");
+        return 0;
+    }
+    strcpy(obFilename, baseFilename);
+    strcat(obFilename, ".ob");
+
+    obFile = fopen(obFilename, "w");
+    if (obFile == NULL) {
+        printf("Error: cannot create file %s.\n", obFilename);
+        free(obFilename);
+        return 0;
+    }
+
+    /* header: number of code words and number of data words */
+    fprintf(obFile, "%d\t%d\n", ic - INITIAL_IC, dc);
+
+    /* code section: codeImage is indexed by absolute address (from INITIAL_IC) */
+    for (addr = INITIAL_IC; addr < ic; addr++) {
+        fprintf(obFile, "%04d %03X\n", addr, codeImage[addr].value & 0xFFF);
+    }
+
+    /* data section: dataImage is indexed from 0 but the address is ic + index */
+    for (addr = 0; addr < dc; addr++) {
+        fprintf(obFile, "%04d %03X\n", ic + addr, dataImage[addr] & 0xFFF);
+    }
+
+    fclose(obFile);
+    free(obFilename);
     return 1;
 }
 
