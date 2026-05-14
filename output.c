@@ -105,12 +105,43 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     return 1;
 }
 
-/* TODO 6.ד: write the .ext file - one line for every record in externalRefs.
- * skip the file totally when there are no externals.
+/* write the .ext file - one line per external reference.
+ * format: name [space] address  (4 digit decimal)
+ * if the externalRefs list is empty, the file is not created.
  */
 static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
-    (void)baseFilename;
-    (void)externalRefs;
+    char *extFilename;
+    FILE *extFile;
+    ExternalRef *curr;
+
+    /* empty list - no file needed */
+    if (externalRefs == NULL) {
+        return 1;
+    }
+
+    /* build the .ext filename: baseFilename + ".ext" */
+    extFilename = (char *)malloc(strlen(baseFilename) + 5);
+    if (extFilename == NULL) {
+        printf("Error: memory allocation failed for .ext filename.\n");
+        return 0;
+    }
+    strcpy(extFilename, baseFilename);
+    strcat(extFilename, ".ext");
+
+    extFile = fopen(extFilename, "w");
+    if (extFile == NULL) {
+        printf("Error: cannot create file %s.\n", extFilename);
+        free(extFilename);
+        return 0;
+    }
+
+    /* write one line per external ref - name and the address that use it */
+    for (curr = externalRefs; curr != NULL; curr = curr->next) {
+        fprintf(extFile, "%s %04d\n", curr->name, curr->address);
+    }
+
+    fclose(extFile);
+    free(extFilename);
     return 1;
 }
 
