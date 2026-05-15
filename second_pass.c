@@ -214,23 +214,22 @@ static void resolve_instruction_operands(const char *line, int *pos,
         destMode = determine_addressing_mode(op1);
     }
 
-    /* resolve op1 if it is a label (direct or relative).
-     * when there are 2 operands, op1 is the source - use srcMode.
-     * when there is 1 operand, op1 is the destination - use destMode.
-     */
+    /* resolve op1 if it is a label - strip '%' prefix for relative before lookup. */
     if (opCount >= 1) {
         op1Mode = (opCount == 2) ? srcMode : destMode;
         if (op1Mode == MODE_DIRECT || op1Mode == MODE_RELATIVE) {
-            resolve_label_operand(op1, op1Mode,
+            const char *op1Name = (op1Mode == MODE_RELATIVE) ? op1 + 1 : op1;
+            resolve_label_operand(op1Name, op1Mode,
                                   instructionAddr + 1, instructionAddr,
                                   symTable, codeImage, externalRefs,
                                   lineNumber, errorsFound);
         }
     }
 
-    /* resolve op2 if it is a label (only when there are 2 operands) */
+    /* resolve op2 if it is a label - same '%' strip rule. */
     if (opCount == 2 && (destMode == MODE_DIRECT || destMode == MODE_RELATIVE)) {
-        resolve_label_operand(op2, destMode,
+        const char *op2Name = (destMode == MODE_RELATIVE) ? op2 + 1 : op2;
+        resolve_label_operand(op2Name, destMode,
                               instructionAddr + 2, instructionAddr,
                               symTable, codeImage, externalRefs,
                               lineNumber, errorsFound);

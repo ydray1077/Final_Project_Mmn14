@@ -5,6 +5,7 @@
 #include "external_refs.h"
 #include "code_word.h"
 
+
 /* write the output files for one source file:
  *   <baseFilename>.ob  - the machine code (always written if no errors)
  *   <baseFilename>.ent - the entry symbols (only if any)

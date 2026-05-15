@@ -9,6 +9,7 @@
 #include "external_refs.h"
 #include "symbol_table.h"
 #include "code_word.h"
+#include "output.h"
 
 int main(int argc, char *argv[]) {
 
@@ -17,6 +18,7 @@ int main(int argc, char *argv[]) {
     int passZeroResult = 0;
     int firstPassResult = 0;
     int secondPassResult = 0;
+    int outputResult = 0;
     int ic = 0;
     int dc = 0;
     CodeWord codeImage[MEMORY_SIZE] = {{0}};
@@ -86,7 +88,13 @@ int main(int argc, char *argv[]) {
             continue;
         }
 
-        /* TODO: step 6 - write output files .ob / .ent / .ext */
+        /* write output files .ob / .ent / .ext */
+        outputResult = write_output_files(argv[index], symbolTable, codeImage, ic,
+                                          dataImage, dc, externalRefs);
+        if (!outputResult) {
+            printf("Output write failed for %s.\n", argv[index]);
+            hadAnyError = 1;
+        }
 
         /* clean per-file state */
         free_symbol_table(symbolTable);
