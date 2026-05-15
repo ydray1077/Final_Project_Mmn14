@@ -87,7 +87,7 @@ int pre_assembler(const char *filename) {
                     remove(strcat(strcpy(tempLine,filename),".am"));
                     return MACRO_NAME_ALREADY_EXISTS;
                 }
-                printf("Macro Name: %s\n",currMacroName);
+
                 currentMacro = add_macro_to_node(&macroHeadList,currMacroName);
             }
             else{
