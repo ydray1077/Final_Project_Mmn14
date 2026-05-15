@@ -39,14 +39,14 @@ int pre_assembler(const char *filename) {
 
         /*cutting words from the whole line by "white" chars*/
         strcpy(tempLine, line);
-        word = strtok(tempLine, " \t\n");
+        word = strtok(tempLine, " \t\r\n");
 
         /*check if the word is a macro*/
         if (word != NULL && strcmp(word, "mcro") == 0) {
             int errorCode;
 
             isMacro = 1;
-             currMacroName = strtok(NULL, " \t\n");
+             currMacroName = strtok(NULL, " \t\r\n");
 
             /*check if the macro name isn't empty*/
             if (currMacroName != NULL) {
