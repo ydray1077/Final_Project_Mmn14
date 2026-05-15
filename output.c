@@ -48,25 +48,41 @@ static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const i
 }
 
 /* write the .ext file - one line per external use. file is skipped if list is empty. */
+/* write the .ent file - one line per entry symbol, sorted by address. */
+/* file is skipped if no entries exist. */
 static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     char *entFilename;
     FILE *entFile;
     SymbolNode *curr;
-    int hasEntries = 0;
+    SymbolNode *entries[MEMORY_SIZE];
+    SymbolNode *temp;
+    int count = 0;
+    int i, j;
 
-    /* first pass on the table - check if there is any entry at all */
+    /* collect all entry symbols */
     for (curr = symTable; curr != NULL; curr = curr->next) {
         if (curr->type == SYM_ENTRY) {
-            hasEntries = 1;
-            break;
+            entries[count] = curr;
+            count++;
         }
     }
 
-    if (!hasEntries) {
-        return 1;   /* nothing to write - the file is not needed */
+    if (count == 0) {
+        return 1;
     }
 
-    /* build the .ent filename: baseFilename + ".ent" */
+    /* sort entries by address (insertion sort) */
+    for (i = 1; i < count; i++) {
+        temp = entries[i];
+        j = i - 1;
+        while (j >= 0 && entries[j]->value > temp->value) {
+            entries[j + 1] = entries[j];
+            j--;
+        }
+        entries[j + 1] = temp;
+    }
+
+    /* build the filename */
     entFilename = (char *)malloc(strlen(baseFilename) + 5);
     if (entFilename == NULL) {
         printf("Error: memory allocation failed for .ent filename.\n");
@@ -82,11 +98,9 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
         return 0;
     }
 
-    /* second pass on the table - write one line per entry symbol */
-    for (curr = symTable; curr != NULL; curr = curr->next) {
-        if (curr->type == SYM_ENTRY) {
-            fprintf(entFile, "%s %04d\n", curr->name, curr->value);
-        }
+    /* write the entries in sorted order */
+    for (i = 0; i < count; i++) {
+        fprintf(entFile, "%s %04d\n", entries[i]->name, entries[i]->value);
     }
 
     fclose(entFile);
@@ -94,21 +108,39 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     return 1;
 }
 
-/* write the .ext file - one line per external reference.
- * format: name [space] address  (4 digit decimal)
- * if the externalRefs list is empty, the file is not created.
- */
+/* write the .ext file - one line per external use, sorted by address. */
+/* file is skipped if the list is empty. */
 static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
     char *extFilename;
     FILE *extFile;
     ExternalRef *curr;
+    ExternalRef *refs[MEMORY_SIZE];
+    ExternalRef *temp;
+    int count = 0;
+    int i, j;
 
-    /* empty list - no file needed */
     if (externalRefs == NULL) {
         return 1;
     }
 
-    /* build the .ext filename: baseFilename + ".ext" */
+    /* collect all external refs */
+    for (curr = externalRefs; curr != NULL; curr = curr->next) {
+        refs[count] = curr;
+        count++;
+    }
+
+    /* sort refs by address (insertion sort) */
+    for (i = 1; i < count; i++) {
+        temp = refs[i];
+        j = i - 1;
+        while (j >= 0 && refs[j]->address > temp->address) {
+            refs[j + 1] = refs[j];
+            j--;
+        }
+        refs[j + 1] = temp;
+    }
+
+    /* build the filename */
     extFilename = (char *)malloc(strlen(baseFilename) + 5);
     if (extFilename == NULL) {
         printf("Error: memory allocation failed for .ext filename.\n");
@@ -124,9 +156,9 @@ static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
         return 0;
     }
 
-    /* write one line per external ref - name and the address that use it */
-    for (curr = externalRefs; curr != NULL; curr = curr->next) {
-        fprintf(extFile, "%s %04d\n", curr->name, curr->address);
+    /* write the refs in sorted order */
+    for (i = 0; i < count; i++) {
+        fprintf(extFile, "%s %04d\n", refs[i]->name, refs[i]->address);
     }
 
     fclose(extFile);
