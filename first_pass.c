@@ -21,9 +21,9 @@ static const char* mode_name(const int mode) {
 
 
 /* function that print all the errors of the first pass */
-void print_first_pass_errors(int lineNumber, int error_code) {
+void print_first_pass_errors(int lineNumber, int errorCode) {
 	printf("Error in line %d: ", lineNumber);
-	switch (error_code) {
+	switch (errorCode) {
 		case NAME_IS_EMPTY:
 			printf("Label name is empty. \n");
 			break;
@@ -65,7 +65,7 @@ void print_first_pass_errors(int lineNumber, int error_code) {
  * and bitwise encoding of the instruction words.
  */
 void parse_instruction(char *line, int *i, char *command, int isLabel, char *label,
-					   int *IC, CodeWord codeImage[], SymbolNode **symbole_table,
+					   int *IC, CodeWord codeImage[], SymbolNode **symboleTable,
 					   int lineNumber, int *errorsFound) {
 
 	const commandDef *cmd;
@@ -92,12 +92,12 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
     /* handle label declaration (if exists) */
 	if (isLabel) {
 		/* duplicate check before adding the label to the symbol table */
-		if (find_symbol(*symbole_table, label) != NULL) {
+		if (find_symbol(*symboleTable, label) != NULL) {
 			print_first_pass_errors(lineNumber, LABEL_ALREADY_EXISTS);
 			*errorsFound = 1;
 		} else {
 			/* Add label to the symbol table as a code symbol with the current IC */
-			add_symbol(symbole_table, label, *IC, SYM_CODE);
+			add_symbol(symboleTable, label, *IC, SYM_CODE);
 		}
 	}
 
@@ -190,8 +190,13 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 		for (k = 0; k < opCount; k++) {
 			/* logic for selecting the correct operand */
 			if (opCount == 2) {
-				currentOp = (k == 0) ? op1 : op2;
-				currentMode = (k == 0) ? srcMode : destMode;
+				if (k == 0) {
+					currentOp = op1;
+					currentMode = srcMode;
+				} else {
+					currentOp = op2;
+					currentMode = destMode;
+				}
 			} else {
 				/* opCount == 1 */
 				currentOp = op1;
@@ -220,7 +225,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
     }
 }
 
-	int run_first_pass(const char *filename, SymbolNode **symbole_table, int *IC, int *DC, CodeWord codeImage[], int dataImage[] ) {
+	int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int *DC, CodeWord codeImage[], int dataImage[] ) {
 		FILE *file;
 		char line[MAX_LINE_LENGTH];
 		int lineNumber = 0;
@@ -313,11 +318,11 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 			if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
 				if (isLabel) {
 					/* duplicate check before adding */
-					if (find_symbol(*symbole_table, label) != NULL) {
+					if (find_symbol(*symboleTable, label) != NULL) {
 						print_first_pass_errors(lineNumber, LABEL_ALREADY_EXISTS);
 						errorsFound = 1;
 					} else {
-						add_symbol(symbole_table, label, *DC, SYM_DATA);
+						add_symbol(symboleTable, label, *DC, SYM_DATA);
 					}
 				}
 
@@ -377,11 +382,11 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 						/* situation cases that check the corectness of the signed number we wish to add to the data image */
 						else if (isdigit(line[i]) || line[i] == '+' || line[i] == '-') {
 
-							char temp_num[30];
+							char tempNum[30];
 							int t = 0;
 
 							if (line[i] == '+' || line[i] == '-') {
-								temp_num[t] = line[i];
+								tempNum[t] = line[i];
 								t++;
 								i++;
 							}
@@ -394,14 +399,14 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 							}
 
 							while (isdigit(line[i])) {
-								temp_num[t] = line[i];
+								tempNum[t] = line[i];
 								t++;
 								i++;
 							}
 
 							/*adding the number the data image array with stop sign */
-							temp_num[t] = '\0';
-							dataImage[*DC] = atoi(temp_num);
+							tempNum[t] = '\0';
+							dataImage[*DC] = atoi(tempNum);
 							(*DC) ++;
 							commaExpected = 1;
 							emptyData = 0;
@@ -457,14 +462,14 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 
 					else {
 						if (strcmp(command, ".extern") == 0)
-							add_symbol(symbole_table, operandLabel, 0, SYM_EXTERNAL);
+							add_symbol(symboleTable, operandLabel, 0, SYM_EXTERNAL);
 					}
 				}
 			}
 
 			/* if the command is not a directive, it must be an instruction */
 			else {
-				parse_instruction(line, &i, command, isLabel, label, IC, codeImage, symbole_table, lineNumber, &errorsFound);
+				parse_instruction(line, &i, command, isLabel, label, IC, codeImage, symboleTable, lineNumber, &errorsFound);
 			}
 
 
@@ -472,7 +477,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 		fclose(file);
 
 		if (!errorsFound) {
-			update_data_symbols(*symbole_table, *IC);
+			update_data_symbols(*symboleTable, *IC);
 		}
 
 	if (errorsFound) {

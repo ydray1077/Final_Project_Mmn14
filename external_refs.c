@@ -4,9 +4,7 @@
 #include <stdio.h>
 #include "external_refs.h"
 
-/* add a new external ref to the start of the list.
- * we copy the name to our own memory so the caller can free his copy.
- */
+/* add a new external ref to the start of the list. */
 ExternalRef* add_external_ref(ExternalRef **head, const char *name, const int address) {
     ExternalRef *newRef = (ExternalRef *) malloc(sizeof(ExternalRef));
     if (newRef == NULL) {

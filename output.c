@@ -4,17 +4,8 @@
 #include "output.h"
 #include "first_pass.h"
 
-/* write the .ob file - the machine code.
- * format:
- *   header line: IC-100 [tab] DC  (both decimal)
- *   for every code word from INITIAL_IC up to ic-1:
- *     address [space] value   (address: 4 digit decimal, value: 3 digit hex)
- *   for every data word from 0 up to dc-1:
- *     address [space] value   (address = ic + index, value: 3 digit hex)
- *
- * we mask the value with 0xFFF to handle negative numbers as
- * 12 bit two's complement (like -5 becomes 0xFFB).
- */
+/* write the .ob file - header (code count, data count) and one line per word. */
+/* value is masked with 0xFFF so negatives print as 12 bit two's complement. */
 static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const int ic,
                          int dataImage[], const int dc) {
     char *obFilename;
@@ -40,14 +31,15 @@ static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const i
     /* header: number of code words and number of data words */
     fprintf(obFile, "%d\t%d\n", ic - INITIAL_IC, dc);
 
-    /* code section: codeImage is indexed by absolute address (from INITIAL_IC) */
+    /* code section: each line has address, value and ARE letter */
     for (addr = INITIAL_IC; addr < ic; addr++) {
-        fprintf(obFile, "%04d %03X\n", addr, codeImage[addr].value & 0xFFF);
+        fprintf(obFile, "%04d %03X %c\n",
+                addr, codeImage[addr].value & 0xFFF, codeImage[addr].are);
     }
 
-    /* data section: dataImage is indexed from 0 but the address is ic + index */
+    /* data section: ARE is always 'A' for data words */
     for (addr = 0; addr < dc; addr++) {
-        fprintf(obFile, "%04d %03X\n", ic + addr, dataImage[addr] & 0xFFF);
+        fprintf(obFile, "%04d %03X A\n", ic + addr, dataImage[addr] & 0xFFF);
     }
 
     fclose(obFile);
@@ -55,10 +47,7 @@ static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const i
     return 1;
 }
 
-/* write the .ent file - one line per SYM_ENTRY in the symbol table.
- * format: name [space] address  (4 digit decimal)
- * if no entries exist, the file is not created at all.
- */
+/* write the .ext file - one line per external use. file is skipped if list is empty. */
 static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     char *entFilename;
     FILE *entFile;

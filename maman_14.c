@@ -11,6 +11,50 @@
 #include "code_word.h"
 #include "output.h"
 
+/*
+ * Maman 14 - assembler for an imaginary 12 bit machine.
+ *
+ * what the program does:
+ * the program takes one or more .as source files and translates each to:
+ *   - .am file  - the source after macro expansion (pre-assembler stage)
+ *   - .ob file  - the machine code (instructions + data)
+ *   - .ent file - symbols marked as entry (only if there  any)
+ *   - .ext file - addresses that use external symbols (only if there any)
+ *
+ * the machine:
+ * 4096 memory cells of 12 bits each. 16 commands. 8 registers (r0-r7).
+ * 4 addressing modes: immediate (#), direct (label), relative (%), register.
+ *
+ * the modules:
+ *   pre_assembler - reads .as, expands macros, writes .am
+ *   first_pass    - reads .am, builds symbol table, fills code/data images
+ *   second_pass   - reads .am again, resolves labels and ARE
+ *   output        - writes the .ob/.ent/.ext files
+ *
+ * the main algorithm:
+ *   for every input file we run pre_assembler -> first_pass -> second_pass -> output.
+ *   if any stage fails on a file we skip to the next file. the program exits with
+ *   code 1 in the end if there was at least one error, 0 if everything was clean.
+ *
+ * input:
+ *   command line arguments - each is a file name without the .as extension.
+ *   the program adds .as by itself when opening the source file.
+ *
+ * output:
+ *   the generated files (.am, .ob, .ent, .ext) - written next to the source file.
+ *   errors are printed to stdout with the line number.
+ *
+ * assumptions we made during the implementation:
+ *   - macro definitions are correct (the booklet allow us to assume this).
+ *   - labels before a directive are ignored (with a warning message).
+ *   - immediate values fit in 12 bit two's complement (-2048..2047).
+ *   - label name is up to 31 chars. macro name also up to 31 chars but '_' is allowed.
+ *   - max line length is 80 chars. the buffer is 82 for the '\n' and '\0'.
+ *
+ * authors:
+ *   <שמך כאן> - <ת.ז. כאן>
+ */
+
 int main(int argc, char *argv[]) {
 
     int index = 1;
@@ -30,9 +74,6 @@ int main(int argc, char *argv[]) {
         printf("Error (%d): no input file provided", NO_INPUT_FILE_PROVIDED);
         return NO_INPUT_FILE_PROVIDED;
     }
-    /* TODO: להעתיק את הפונקציה שמטפלת בהוספת הסיומת| פתיחת הקובץ ב"כלים  */
-    /* TODO:   ואז לעבור על המערך בעזרת לולאה, כאשר כל מחרוזת במערך מהווה קובץ אסמבלי ואז לקרוא לפונקציה שמטפלת בקדם אסמבלר */
-
 
 
     for (; index < argc; index++) {

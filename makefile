@@ -45,7 +45,7 @@ pre_assembler.o: pre_assembler.c pre_assembler.h errors_messages.h macro_queues.
 	$(CC) $(CFLAGS) -c pre_assembler.c -o pre_assembler.o
 
 # Compile utils.c into utils.o
-utils.o: utils.c utils.h errors_messages.h
+utils.o: utils.c utils.h errors_messages.h first_pass.h
 	$(CC) $(CFLAGS) -c utils.c -o utils.o
 
 # Compile macro_queues.c into macro_queues.o

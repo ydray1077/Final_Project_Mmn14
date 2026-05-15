@@ -8,7 +8,7 @@
 #include "utils.h"
 #include "instructions.h"
 
-/* TODO 5.ה: resolve operands of type label and update codeImage + externalRefs */
+
 
 /* print second pass error with line number */
 static void print_second_pass_errors(const int lineNumber, const int errorCode,
@@ -35,10 +35,7 @@ static void print_second_pass_errors(const int lineNumber, const int errorCode,
     }
 }
 
-/* read the next word from line at position *pos.
- * stop on whitespace, ':' or end of string. advance *pos past the word.
- * return the length of the word that was read.
- */
+/* read next word from line at *pos. stops on space, ':' or end. */
 static int read_word(const char *line, int *pos, char *out, const int maxLen) {
     int j = 0;
     while (!isspace(line[*pos]) && line[*pos] != '\0' && line[*pos] != ':') {
@@ -52,10 +49,7 @@ static int read_word(const char *line, int *pos, char *out, const int maxLen) {
     return j;
 }
 
-/* mark a symbol in the table as SYM_ENTRY.
- * silently ignore if the symbol is already entry (repeat is not error).
- * print error if symbol is not in table or if it is .extern.
- */
+/* mark a symbol as SYM_ENTRY. error if missing or extern, silent if already entry. */
 static void mark_symbol_as_entry(SymbolNode *symTable, const char *operandLabel,
                                  const int lineNumber, int *errorsFound) {
     SymbolNode *foundSymbol = find_symbol(symTable, operandLabel);
@@ -80,9 +74,7 @@ static void mark_symbol_as_entry(SymbolNode *symTable, const char *operandLabel,
     foundSymbol->type = SYM_ENTRY;
 }
 
-/* handle a .entry directive line. read the operand label and mark
- * the symbol in the table as SYM_ENTRY.
- */
+/* handle a .entry line - read the operand and mark the symbol as entry. */
 static void handle_entry_directive(const char *line, int *pos,
                                    SymbolNode *symTable, const int lineNumber,
                                    int *errorsFound) {
@@ -101,9 +93,7 @@ static void handle_entry_directive(const char *line, int *pos,
     mark_symbol_as_entry(symTable, operandLabel, lineNumber, errorsFound);
 }
 
-/* read one operand from line at *pos. stop on whitespace, ',' or end.
- * advance *pos past the operand. return the length of the operand.
- */
+/* read one operand from line at *pos. stops on space, ',' or end. */
 static int read_operand(const char *line, int *pos, char *out, const int maxLen) {
     int j = 0;
     while (line[*pos] != '\0' && line[*pos] != ',' && !isspace(line[*pos])) {
@@ -117,13 +107,8 @@ static int read_operand(const char *line, int *pos, char *out, const int maxLen)
     return j;
 }
 
-/* resolve one label operand: find the symbol in the table and write to
- * codeImage[operandAddress] the value and ARE letter.
- * for external symbols on direct - also add to external refs list.
- * for relative addressing - calculate the distance from operand to target.
- * instructionAddress is the address of the first word of the instruction
- * (PC), used for the relative formula target - (PC + 1).
- */
+/* resolve one label operand and write value + ARE to codeImage. */
+/* external on direct also goes to externalRefs. relative uses target - (PC+1). */
 static void resolve_label_operand(const char *labelName, const int mode,
                                   const int operandAddress, const int instructionAddress,
                                   SymbolNode *symTable, CodeWord codeImage[],
@@ -162,10 +147,7 @@ static void resolve_label_operand(const char *labelName, const int mode,
     }
 }
 
-/* handle one instruction line in second pass. read the operands,
- * find addressing modes, and for any operand of type label - resolve
- * the value and update codeImage + externalRefs.
- */
+/* handle one instruction - read operands, resolve labels, advance the address. */
 static void resolve_instruction_operands(const char *line, int *pos,
                                          const char *command,
                                          SymbolNode *symTable,
@@ -216,9 +198,18 @@ static void resolve_instruction_operands(const char *line, int *pos,
 
     /* resolve op1 if it is a label - strip '%' prefix for relative before lookup. */
     if (opCount >= 1) {
-        op1Mode = (opCount == 2) ? srcMode : destMode;
+        if (opCount == 2) {
+            op1Mode = srcMode;
+        } else {
+            op1Mode = destMode;
+        }
         if (op1Mode == MODE_DIRECT || op1Mode == MODE_RELATIVE) {
-            const char *op1Name = (op1Mode == MODE_RELATIVE) ? op1 + 1 : op1;
+            const char *op1Name;
+            if (op1Mode == MODE_RELATIVE) {
+                op1Name = op1 + 1;
+            } else {
+                op1Name = op1;
+            }
             resolve_label_operand(op1Name, op1Mode,
                                   instructionAddr + 1, instructionAddr,
                                   symTable, codeImage, externalRefs,
@@ -228,7 +219,12 @@ static void resolve_instruction_operands(const char *line, int *pos,
 
     /* resolve op2 if it is a label - same '%' strip rule. */
     if (opCount == 2 && (destMode == MODE_DIRECT || destMode == MODE_RELATIVE)) {
-        const char *op2Name = (destMode == MODE_RELATIVE) ? op2 + 1 : op2;
+        const char *op2Name;
+        if (destMode == MODE_RELATIVE) {
+            op2Name = op2 + 1;
+        } else {
+            op2Name = op2;
+        }
         resolve_label_operand(op2Name, destMode,
                               instructionAddr + 2, instructionAddr,
                               symTable, codeImage, externalRefs,
