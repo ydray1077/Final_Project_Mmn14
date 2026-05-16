@@ -64,7 +64,7 @@ void print_first_pass_errors(int lineNumber, int errorCode) {
  * Handles label insertion, operand extraction, addressing mode determination,
  * and bitwise encoding of the instruction words.
  */
-void parse_instruction(char *line, int *i, char *command, int isLabel, char *label,
+void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, char *label,
 					   int *IC, CodeWord codeImage[], SymbolNode **symboleTable,
 					   int lineNumber, int *errorsFound) {
 
@@ -72,7 +72,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 	char op1[MAX_LABEL_LENGTH] = {0};
 	char op2[MAX_LABEL_LENGTH] = {0};
 	int opCount = 0;
-	int j = 0;
+	int operandIndex = 0;
 	int srcMode = 0, destMode = 0;
 	int firstWord = 0;
 	char *currentOp;
@@ -102,37 +102,37 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 	}
 
     /* extract operands from the line */
-    while (isspace(line[*i])) (*i)++;
+    while (isspace(line[*lineIndex])) (*lineIndex)++;
 
-    if (line[*i] != '\0') {
-        while (line[*i] != '\0' && line[*i] != ',' && !isspace(line[*i])) {
-            if (j < MAX_LABEL_LENGTH - 1) {
-	            op1[j] = line[(*i)];
-            	j++;
-            	(*i)++;
+    if (line[*lineIndex] != '\0') {
+        while (line[*lineIndex] != '\0' && line[*lineIndex] != ',' && !isspace(line[*lineIndex])) {
+            if (operandIndex < MAX_LABEL_LENGTH - 1) {
+	            op1[operandIndex] = line[(*lineIndex)];
+            	operandIndex++;
+            	(*lineIndex)++;
             }
 
-            else (*i)++;
+            else (*lineIndex)++;
         }
-        op1[j] = '\0';
+        op1[operandIndex] = '\0';
         opCount++;
 
-        while (isspace(line[*i])) (*i)++;
+        while (isspace(line[*lineIndex])) (*lineIndex)++;
 
         /* if a comma is found, extract the second operand */
-        if (line[*i] == ',') {
-            (*i)++;
-            while (isspace(line[*i])) (*i)++;
-            j = 0;
-            while (line[*i] != '\0' && !isspace(line[*i])) {
-                if (j < MAX_LABEL_LENGTH - 1) {
-	                op2[j] = line[(*i)];
-                	j++;
-                	(*i)++;
+        if (line[*lineIndex] == ',') {
+            (*lineIndex)++;
+            while (isspace(line[*lineIndex])) (*lineIndex)++;
+            operandIndex = 0;
+            while (line[*lineIndex] != '\0' && !isspace(line[*lineIndex])) {
+                if (operandIndex < MAX_LABEL_LENGTH - 1) {
+	                op2[operandIndex] = line[(*lineIndex)];
+                	operandIndex++;
+                	(*lineIndex)++;
                 }
-                else (*i)++;
+                else (*lineIndex)++;
             }
-            op2[j] = '\0';
+            op2[operandIndex] = '\0';
             opCount++;
         }
     }
@@ -233,6 +233,14 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 		int tempUtilResult = 0;
 		int commaExpected = 0;
 		int emptyData = 1;
+		char word[MAX_LINE_LENGTH];
+		int lineIndex = 0;
+		int bufferIndex = 0;
+		int isLabel = 0;
+		char label[MAX_LABEL_LENGTH] = {0};
+		char command[MAX_LINE_LENGTH] = {0};
+		int actualLabelLength = 0;
+		int c;
 
 		/*initialyze counters*/
 		*IC = INITIAL_IC;
@@ -243,43 +251,52 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 			return COUlD_NOT_OPEN_PROJECT_FILES;
 		}
 
-		while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
-			char word[MAX_LINE_LENGTH];
-			int i = 0;
-			int j = 0;
-			int isLabel = 0;
-			char label[MAX_LABEL_LENGTH] = {0};
-			char command[MAX_LINE_LENGTH] = {0};
-			int actualLabelLength = 0;
-
-			lineNumber++;
-
-			while (isspace(line[i])) i++;
+	while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
+		lineIndex = 0;
+		bufferIndex = 0;
+		isLabel = 0;
+		memset(label, 0, MAX_LABEL_LENGTH);
+		memset(command, 0, MAX_LINE_LENGTH);
+		actualLabelLength = 0;
 
 
-			if ( line[i] == '\0' || line[i] == ';') continue;
+		lineNumber++;
+
+		/* check if the line was too long for our buffer */
+		if (strchr(line, '\n') == NULL && !feof(file)) {
+			printf("Error in line %d: line is too long (max 80 characters).\n", lineNumber);
+			errorsFound = 1;
+			/* consume the rest of the line until newline or EOF */
+			while ((c = fgetc(file)) != EOF && c != '\n') {
+				/* throw away the extra chars */
+			}
+			continue;
+		}
+
+		while (isspace(line[lineIndex])) lineIndex++;
+
+
+			if ( line[lineIndex] == '\0' || line[lineIndex] == ';') continue;
 
 			/* extraction of the words in the line (stop if it's a label, end of line or space char) */
 
-			while (!isspace(line[i]) && line[i] != '\0' && line[i] != ':') {
-				if (j < MAX_LABEL_LENGTH - 1) {
-					word[j] = line[i];
-					j++;
+			while (!isspace(line[lineIndex]) && line[lineIndex] != '\0' && line[lineIndex] != ':') {
+				if (bufferIndex < MAX_LABEL_LENGTH - 1) {
+					word[bufferIndex] = line[lineIndex];
+					bufferIndex++;
 				}
 				actualLabelLength++;
-				i++;
+				lineIndex++;
 			}
-			word[j] = '\0';
+			word[bufferIndex] = '\0';
 
 			/* check if it is a  declaration of a label */
-			if (line[i] == ':') {
+			if (line[lineIndex] == ':') {
 				isLabel = 1;
 				strcpy(label,word);
-				i++;
+				lineIndex++;
 
-				/* check actual length first - the buffer can truncate long labels,
-				 * so we use actualLabelLength to catch labels that don't fit.
-				 */
+				/* check actual length first */
 				if (actualLabelLength >= MAX_LABEL_LENGTH) {
 					print_first_pass_errors(lineNumber, LABEL_TOO_LONG);
 					errorsFound = 1;
@@ -297,23 +314,23 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 			}
 
 			/* return the cursor back if the break didn't happen because of the ":" char so we will be able to read the line again */
-			if (!isLabel) i -= j;
+			if (!isLabel) lineIndex -= bufferIndex;
 
 			/* skip the space chars */
-			while (isspace(line[i])) i++;
+			while (isspace(line[lineIndex])) lineIndex++;
 
-			j = 0;
-			while (!isspace(line[i]) && line[i] != '\0') {
-				if ( j < MAX_LINE_LENGTH - 1) {
-					command[j] = line[i];
-					j++;
-					i++;
+			bufferIndex = 0;
+			while (!isspace(line[lineIndex]) && line[lineIndex] != '\0') {
+				if ( bufferIndex < MAX_LINE_LENGTH - 1) {
+					command[bufferIndex] = line[lineIndex];
+					bufferIndex++;
+					lineIndex++;
 
 				}
-				else i++;
+				else lineIndex++;
 
 			}
-			command[j] = '\0';
+			command[bufferIndex] = '\0';
 
 			if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
 				if (isLabel) {
@@ -329,23 +346,23 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 				if (strcmp(command, ".string") == 0) {
 
 					/*check if the string start with (") char */
-					while (isspace(line[i])) i++;
-					if (line[i] != '\"') {
+					while (isspace(line[lineIndex])) lineIndex++;
+					if (line[lineIndex] != '\"') {
 						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 						errorsFound = 1;
 					}
 					else {
 
 						/* adding to the sum of the data counter and saving the char into the array */
-						i++;
-						while (line[i] != '\"' && line[i] != '\0') {
-							dataImage[*DC] = line[i];
+						lineIndex++;
+						while (line[lineIndex] != '\"' && line[lineIndex] != '\0') {
+							dataImage[*DC] = line[lineIndex];
 							(*DC)++;
-							i++;
+							lineIndex++;
 						}
 
 						/* checking if we reach the end of the line without a closing quote */
-						if (line[i] == '\0') {
+						if (line[lineIndex] == '\0') {
 							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 							errorsFound = 1;
 
@@ -353,7 +370,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 						else {
 							dataImage[*DC] = '\0';
 							(*DC)++; /* considering the '/0 ' char */
-							i++;
+							lineIndex++;
 
 						}
 					}
@@ -365,43 +382,43 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 					emptyData = 1;
 
 
-					while (line[i] != '\0') {
-						if (isspace(line[i])) {
-							i++;
+					while (line[lineIndex] != '\0') {
+						if (isspace(line[lineIndex])) {
+							lineIndex++;
 							continue;
 						}
-						if (line[i] == ',') {
+						if (line[lineIndex] == ',') {
 							if (!commaExpected) {
 								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 								errorsFound = 1;
 								break;
 							}
 							commaExpected = 0;
-							i++;
+							lineIndex++;
 						}
 						/* situation cases that check the corectness of the signed number we wish to add to the data image */
-						else if (isdigit(line[i]) || line[i] == '+' || line[i] == '-') {
+						else if (isdigit(line[lineIndex]) || line[lineIndex] == '+' || line[lineIndex] == '-') {
 
 							char tempNum[30];
 							int t = 0;
 
-							if (line[i] == '+' || line[i] == '-') {
-								tempNum[t] = line[i];
+							if (line[lineIndex] == '+' || line[lineIndex] == '-') {
+								tempNum[t] = line[lineIndex];
 								t++;
-								i++;
+								lineIndex++;
 							}
 
 
-							if (!isdigit(line[i])) {
+							if (!isdigit(line[lineIndex])) {
 								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 								errorsFound = 1;
 								break;
 							}
 
-							while (isdigit(line[i])) {
-								tempNum[t] = line[i];
+							while (isdigit(line[lineIndex])) {
+								tempNum[t] = line[lineIndex];
 								t++;
-								i++;
+								lineIndex++;
 							}
 
 							/*adding the number the data image array with stop sign */
@@ -419,7 +436,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 						}
 					}
 
-					if (emptyData || (!commaExpected && line[i] == '\0')) {
+					if (emptyData || (!commaExpected && line[lineIndex] == '\0')) {
 						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 						errorsFound = 1;
 					}
@@ -432,18 +449,18 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 					printf("Warning in line %d: Label '%s' before %s directive is ignored.\n", lineNumber, label, command);
 				}
 
-				while (isspace(line[i])) i++;
+				while (isspace(line[lineIndex])) lineIndex++;
 
-				j=0;
-				while (!isspace(line[i]) && line[i]!='\0') {
-					if (j < MAX_LABEL_LENGTH - 1) {
-						operandLabel[j] = line[i];
-						j++;
-						i++;
+				bufferIndex=0;
+				while (!isspace(line[lineIndex]) && line[lineIndex]!='\0') {
+					if (bufferIndex < MAX_LABEL_LENGTH - 1) {
+						operandLabel[bufferIndex] = line[lineIndex];
+						bufferIndex++;
+						lineIndex++;
 					}
-					else i++;
+					else lineIndex++;
 				}
-				operandLabel[j] = '\0';
+				operandLabel[bufferIndex] = '\0';
 
 				validationResult = is_legal_macro_or_label_name(operandLabel, 0);
 				if (validationResult != VALID_NAME) {
@@ -451,11 +468,11 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 					errorsFound = 1;
 				}
 				else {
-					while (isspace(line[i])!=0) i++;
+					while (isspace(line[lineIndex])!=0) lineIndex++;
 
 
 
-					if (line[i]!='\0'){
+					if (line[lineIndex]!='\0'){
 						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 						errorsFound = 1;
 					}
@@ -469,7 +486,7 @@ void parse_instruction(char *line, int *i, char *command, int isLabel, char *lab
 
 			/* if the command is not a directive, it must be an instruction */
 			else {
-				parse_instruction(line, &i, command, isLabel, label, IC, codeImage, symboleTable, lineNumber, &errorsFound);
+				parse_instruction(line, &lineIndex, command, isLabel, label, IC, codeImage, symboleTable, lineNumber, &errorsFound);
 			}
 
 
