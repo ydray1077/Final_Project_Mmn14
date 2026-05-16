@@ -263,7 +263,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 		lineNumber++;
 
 		/* check if the line was too long for our buffer */
-		if (strchr(line, '\n') == NULL && !feof(file)) {
+		if (strchr(line, '\n') == NULL && strlen(line) == MAX_LINE_LENGTH - 1) {
 			printf("Error in line %d: line is too long (max 80 characters).\n", lineNumber);
 			errorsFound = 1;
 			/* consume the rest of the line until newline or EOF */
@@ -273,6 +273,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 			continue;
 		}
 
+		/* skip empty lines */
 		while (isspace(line[lineIndex])) lineIndex++;
 
 
