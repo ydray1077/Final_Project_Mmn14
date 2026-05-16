@@ -52,7 +52,7 @@
  *   - max line length is 80 chars. the buffer is 82 for the '\n' and '\0'.
  *
  * authors:
- *   <שמך כאן> - <ת.ז. כאן>
+ *   Yonathann Dray - 332292788
  */
 
 int main(int argc, char *argv[]) {

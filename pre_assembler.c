@@ -46,7 +46,7 @@ int pre_assembler(const char *filename) {
             int errorCode;
 
             isMacro = 1;
-             currMacroName = strtok(NULL, " \t\r\n");
+            currMacroName = strtok(NULL, " \t\r\n");
 
             /*check if the macro name isn't empty*/
             if (currMacroName != NULL) {

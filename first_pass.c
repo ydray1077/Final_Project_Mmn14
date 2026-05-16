@@ -100,12 +100,6 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 			add_symbol(symboleTable, label, *IC, SYM_CODE);
 		}
 	}
-	/*
-
-
-
-	if (line[lineIndex] != '\0') {
-		while (line[*lineIndex] != '\0' && line[*lineIndex] != ',' && !isspace(line[*lineIndex])) {*/
 
     /* extract operands from the line */
     while (isspace(line[*lineIndex])) (*lineIndex)++;
@@ -270,32 +264,33 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 			return COUlD_NOT_OPEN_PROJECT_FILES;
 		}
 
-	while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
-		lineIndex = 0;
-		bufferIndex = 0;
-		isLabel = 0;
-		memset(label, 0, MAX_LABEL_LENGTH);
-		memset(command, 0, MAX_LINE_LENGTH);
-		actualLabelLength = 0;
+		/* TODO: COMMENT */
+		while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
+			lineIndex = 0;
+			bufferIndex = 0;
+			isLabel = 0;
+			memset(label, 0, MAX_LABEL_LENGTH);
+			memset(command, 0, MAX_LINE_LENGTH);
+			actualLabelLength = 0;
 
 
-		lineNumber++;
+			lineNumber++;
 
-		/* check if the line was too long for our buffer */
-		if (strchr(line, '\n') == NULL && strlen(line) == MAX_LINE_LENGTH - 1) {
-			printf("Error in line %d: line is too long (max 80 characters).\n", lineNumber);
-			errorsFound = 1;
-			/* consume the rest of the line until newline or EOF */
-			while ((c = fgetc(file)) != EOF && c != '\n') {
-				/* throw away the extra chars */
+			/* check if the line was too long for our buffer */
+			if (strchr(line, '\n') == NULL && strlen(line) == MAX_LINE_LENGTH - 1) {
+				printf("Error in line %d: line is too long (max 80 characters).\n", lineNumber);
+				errorsFound = 1;
+				/* consume the rest of the line until newline or EOF */
+				while ((c = fgetc(file)) != EOF && c != '\n') {
+					/* throw away the extra chars */
+				}
+				continue;
 			}
-			continue;
-		}
 
-		/* skip empty lines */
-		while (isspace(line[lineIndex])) lineIndex++;
+			/* skip empty lines */
+			while (isspace(line[lineIndex])) lineIndex++;
 
-
+			/* TODO: COMMENT */
 			if ( line[lineIndex] == '\0' || line[lineIndex] == ';') continue;
 
 			/* extraction of the words in the line (stop if it's a label, end of line or space char) */
@@ -308,6 +303,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 				actualLabelLength++;
 				lineIndex++;
 			}
+
 			word[bufferIndex] = '\0';
 
 			/* check if it is a  declaration of a label */
@@ -320,7 +316,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 				if (actualLabelLength >= MAX_LABEL_LENGTH) {
 					print_first_pass_errors(lineNumber, LABEL_TOO_LONG);
 					errorsFound = 1;
-					isLabel = 0;
+					continue;
 				}
 				tempUtilResult = is_legal_macro_or_label_name(label, 0);
 				if (tempUtilResult != VALID_NAME) {
@@ -349,162 +345,183 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 			}
 			command[bufferIndex] = '\0';
 
-			if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
-				if (isLabel) {
-					/* duplicate check before adding */
-					if (find_symbol(*symboleTable, label) != NULL) {
-						print_first_pass_errors(lineNumber, LABEL_ALREADY_EXISTS);
-						errorsFound = 1;
-					} else {
-						add_symbol(symboleTable, label, *DC, SYM_DATA);
+				if (strcmp(command, ".data") == 0 || strcmp(command, ".string") == 0) {
+					if (isLabel) {
+						/* duplicate check before adding */
+						if (find_symbol(*symboleTable, label) != NULL) {
+							print_first_pass_errors(lineNumber, LABEL_ALREADY_EXISTS);
+							errorsFound = 1;
+						} else {
+							add_symbol(symboleTable, label, *DC, SYM_DATA);
+						}
+					}
+
+					if (strcmp(command, ".string") == 0) {
+
+						/*check if the string start with (") char */
+						while (isspace(line[lineIndex])) lineIndex++;
+						if (line[lineIndex] != '\"') {
+							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+							errorsFound = 1;
+						}
+						else {
+
+							/* adding to the sum of the data counter and saving the char into the array */
+							lineIndex++;
+							while (line[lineIndex] != '\"' && line[lineIndex] != '\0') {
+								dataImage[*DC] = line[lineIndex];
+								(*DC)++;
+								lineIndex++;
+							}
+
+							/* checking if we reach the end of the line without a closing quote */
+							if (line[lineIndex] == '\0') {
+								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+								errorsFound = 1;
+
+							}
+							else {
+								dataImage[*DC] = '\0';
+								(*DC)++; /* considering the '/0 ' char */
+								lineIndex++;
+
+								/* nothing should be after the closing quote except whitespace. */
+								while (isspace(line[lineIndex])) lineIndex++;
+								if (line[lineIndex] != '\0') {
+									print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+									errorsFound = 1;
+								}
+
+							}
+						}
+					}
+
+					else if (strcmp(command, ".data") == 0) {
+
+						commaExpected = 0;
+						emptyData = 1;
+
+
+						while (line[lineIndex] != '\0') {
+							if (isspace(line[lineIndex])) {
+								lineIndex++;
+								continue;
+							}
+							if (line[lineIndex] == ',') {
+								if (!commaExpected) {
+									print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+									errorsFound = 1;
+									break;
+								}
+								commaExpected = 0;
+								lineIndex++;
+							}
+							/* situation cases that check the corectness of the signed number we wish to add to the data image */
+							else if (isdigit(line[lineIndex]) || line[lineIndex] == '+' || line[lineIndex] == '-') {
+
+								char tempNum[30];
+								int t = 0;
+
+								if (line[lineIndex] == '+' || line[lineIndex] == '-') {
+									tempNum[t] = line[lineIndex];
+									t++;
+									lineIndex++;
+								}
+
+
+								if (!isdigit(line[lineIndex])) {
+									print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+									errorsFound = 1;
+									break;
+								}
+
+								while (isdigit(line[lineIndex])) {
+									tempNum[t] = line[lineIndex];
+									t++;
+									lineIndex++;
+								}
+
+								/*adding the number the data image array with stop sign */
+								tempNum[t] = '\0';
+
+								/* check the value fits in 12 bit two's complement range. the assumption is that the machine is 12 bit
+								 * and have 4096 memory cells.
+								 */
+
+								{
+									int numValue = atoi(tempNum);
+									if (numValue < -2048 || numValue > 2047) {
+										printf("Error in line %d: data value %d is out of range (-2048 to 2047).\n",
+											   lineNumber, numValue);
+										errorsFound = 1;
+										break;
+									}
+									dataImage[*DC] = numValue;
+								}
+								(*DC) ++;
+								commaExpected = 1;
+								emptyData = 0;
+							}
+							/* not a valid data value */
+							else {
+								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+								errorsFound = 1;
+								break;
+							}
+						}
+
+						if (emptyData || (!commaExpected && line[lineIndex] == '\0')) {
+							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+							errorsFound = 1;
+						}
 					}
 				}
+				else if (strcmp(command, ".entry") == 0 || strcmp(command, ".extern") == 0) {
+					char operandLabel[MAX_LABEL_LENGTH];
+					int validationResult;
+					if (isLabel) {
+						printf("Warning in line %d: Label '%s' before %s directive is ignored.\n", lineNumber, label, command);
+					}
 
-				if (strcmp(command, ".string") == 0) {
-
-					/*check if the string start with (") char */
 					while (isspace(line[lineIndex])) lineIndex++;
-					if (line[lineIndex] != '\"') {
-						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
+
+					bufferIndex=0;
+					while (!isspace(line[lineIndex]) && line[lineIndex]!='\0') {
+						if (bufferIndex < MAX_LABEL_LENGTH - 1) {
+							operandLabel[bufferIndex] = line[lineIndex];
+							bufferIndex++;
+							lineIndex++;
+						}
+						else lineIndex++;
+					}
+					operandLabel[bufferIndex] = '\0';
+
+					validationResult = is_legal_macro_or_label_name(operandLabel, 0);
+					if (validationResult != VALID_NAME) {
+						print_first_pass_errors(lineNumber, validationResult);
 						errorsFound = 1;
 					}
 					else {
+						while (isspace(line[lineIndex])!=0) lineIndex++;
 
-						/* adding to the sum of the data counter and saving the char into the array */
-						lineIndex++;
-						while (line[lineIndex] != '\"' && line[lineIndex] != '\0') {
-							dataImage[*DC] = line[lineIndex];
-							(*DC)++;
-							lineIndex++;
-						}
 
-						/* checking if we reach the end of the line without a closing quote */
-						if (line[lineIndex] == '\0') {
+
+						if (line[lineIndex]!='\0'){
 							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
 							errorsFound = 1;
-
 						}
+
 						else {
-							dataImage[*DC] = '\0';
-							(*DC)++; /* considering the '/0 ' char */
-							lineIndex++;
-
+							if (strcmp(command, ".extern") == 0)
+								add_symbol(symboleTable, operandLabel, 0, SYM_EXTERNAL);
 						}
 					}
 				}
 
-				else if (strcmp(command, ".data") == 0) {
-
-					commaExpected = 0;
-					emptyData = 1;
-
-
-					while (line[lineIndex] != '\0') {
-						if (isspace(line[lineIndex])) {
-							lineIndex++;
-							continue;
-						}
-						if (line[lineIndex] == ',') {
-							if (!commaExpected) {
-								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
-								errorsFound = 1;
-								break;
-							}
-							commaExpected = 0;
-							lineIndex++;
-						}
-						/* situation cases that check the corectness of the signed number we wish to add to the data image */
-						else if (isdigit(line[lineIndex]) || line[lineIndex] == '+' || line[lineIndex] == '-') {
-
-							char tempNum[30];
-							int t = 0;
-
-							if (line[lineIndex] == '+' || line[lineIndex] == '-') {
-								tempNum[t] = line[lineIndex];
-								t++;
-								lineIndex++;
-							}
-
-
-							if (!isdigit(line[lineIndex])) {
-								print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
-								errorsFound = 1;
-								break;
-							}
-
-							while (isdigit(line[lineIndex])) {
-								tempNum[t] = line[lineIndex];
-								t++;
-								lineIndex++;
-							}
-
-							/*adding the number the data image array with stop sign */
-							tempNum[t] = '\0';
-							dataImage[*DC] = atoi(tempNum);
-							(*DC) ++;
-							commaExpected = 1;
-							emptyData = 0;
-						}
-						/* not a valid data value */
-						else {
-							print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
-							errorsFound = 1;
-							break;
-						}
-					}
-
-					if (emptyData || (!commaExpected && line[lineIndex] == '\0')) {
-						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
-						errorsFound = 1;
-					}
-				}
-			}
-			else if (strcmp(command, ".entry") == 0 || strcmp(command, ".extern") == 0) {
-				char operandLabel[MAX_LABEL_LENGTH];
-				int validationResult;
-				if (isLabel) {
-					printf("Warning in line %d: Label '%s' before %s directive is ignored.\n", lineNumber, label, command);
-				}
-
-				while (isspace(line[lineIndex])) lineIndex++;
-
-				bufferIndex=0;
-				while (!isspace(line[lineIndex]) && line[lineIndex]!='\0') {
-					if (bufferIndex < MAX_LABEL_LENGTH - 1) {
-						operandLabel[bufferIndex] = line[lineIndex];
-						bufferIndex++;
-						lineIndex++;
-					}
-					else lineIndex++;
-				}
-				operandLabel[bufferIndex] = '\0';
-
-				validationResult = is_legal_macro_or_label_name(operandLabel, 0);
-				if (validationResult != VALID_NAME) {
-					print_first_pass_errors(lineNumber, validationResult);
-					errorsFound = 1;
-				}
+				/* if the command is not a directive, it must be an instruction */
 				else {
-					while (isspace(line[lineIndex])!=0) lineIndex++;
-
-
-
-					if (line[lineIndex]!='\0'){
-						print_first_pass_errors(lineNumber, INVALID_DATA_PARAMETERS);
-						errorsFound = 1;
-					}
-
-					else {
-						if (strcmp(command, ".extern") == 0)
-							add_symbol(symboleTable, operandLabel, 0, SYM_EXTERNAL);
-					}
+					parse_instruction(line, &lineIndex, command, isLabel, label, IC, codeImage, symboleTable, lineNumber, &errorsFound);
 				}
-			}
-
-			/* if the command is not a directive, it must be an instruction */
-			else {
-				parse_instruction(line, &lineIndex, command, isLabel, label, IC, codeImage, symboleTable, lineNumber, &errorsFound);
-			}
 
 
 		}
