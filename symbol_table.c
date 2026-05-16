@@ -5,7 +5,7 @@
 
 
 SymbolNode* add_symbol(SymbolNode **head, const char *name,const int value, const SymbolType type) {
-    SymbolNode *newNode;
+    SymbolNode *newNode;        /* the new symbol node we allocate. */
 
     /* duplicate check as duplicate names are not allowed */
     if (find_symbol(*head, name) != NULL) {
@@ -41,7 +41,7 @@ SymbolNode* add_symbol(SymbolNode **head, const char *name,const int value, cons
 }
 
 SymbolNode* find_symbol(SymbolNode *head, const char *name) {
-    SymbolNode *currSymbol   = head;
+    SymbolNode *currSymbol   = head;        /* iterator over the symbol table. */
 
     /* Search for the symbol in the symbol table */
     while (currSymbol != NULL) {
@@ -56,8 +56,8 @@ SymbolNode* find_symbol(SymbolNode *head, const char *name) {
 
 /* free all symbol nodes and their allocated names, from the most recent to the oldest entry*/
 void free_symbol_table(SymbolNode *head) {
-    SymbolNode *currSymbol = head;
-    SymbolNode *tempSymbol;
+    SymbolNode *currSymbol = head;          /* iterator over the table. */
+    SymbolNode *tempSymbol;                 /* keeps current node so we can advance before freeing. */
 
     while (currSymbol != NULL) {
         tempSymbol = currSymbol;
@@ -70,7 +70,7 @@ void free_symbol_table(SymbolNode *head) {
 
 /* updates the addresses of all data symbols at the end of the first pass. */
 void update_data_symbols(SymbolNode *head, int finalIC) {
-    SymbolNode *current = head;
+    SymbolNode *current = head;             /* iterator over the table. */
 
     while (current != NULL) {
         if (current->type == SYM_DATA) {

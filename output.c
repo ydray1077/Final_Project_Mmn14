@@ -8,9 +8,9 @@
 /* value is masked with 0xFFF so negatives print as 12 bit two's complement. */
 static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const int ic,
                          int dataImage[], const int dc) {
-    char *obFilename;
-    FILE *obFile;
-    int addr;
+    char *obFilename;                           /* the .ob file name (baseFilename + ".ob"). */
+    FILE *obFile;                               /* output file handle. */
+    int addr;                                   /* iterator over code and data sections. */
 
     /* build the .ob filename: baseFilename + ".ob" */
     obFilename = (char *)malloc(strlen(baseFilename) + 4);
@@ -47,16 +47,15 @@ static int write_ob_file(const char *baseFilename, CodeWord codeImage[], const i
     return 1;
 }
 
-/* write the .ext file - one line per external use. file is skipped if list is empty. */
 /* write the .ent file - one line per entry symbol, sorted by address. */
 /* file is skipped if no entries exist. */
 static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
-    char *entFilename;
-    FILE *entFile;
-    SymbolNode *curr;
-    SymbolNode *entries[MEMORY_SIZE];
-    SymbolNode *temp;
-    int count = 0;
+    char *entFilename;                          /* the .ent file name (baseFilename + ".ent"). */
+    FILE *entFile;                              /* output file handle. */
+    SymbolNode *curr;                           /* iterator over the symbol table. */
+    SymbolNode *entries[MEMORY_SIZE];           /* temp array of pointers to SYM_ENTRY nodes for sorting. */
+    SymbolNode *temp;                           /* held value during insertion sort. */
+    int count = 0;                              /* number of entry symbols collected so far. */
     int i, j;
 
     /* collect all entry symbols */
@@ -111,12 +110,12 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
 /* write the .ext file - one line per external use, sorted by address. */
 /* file is skipped if the list is empty. */
 static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
-    char *extFilename;
-    FILE *extFile;
-    ExternalRef *curr;
-    ExternalRef *refs[MEMORY_SIZE];
-    ExternalRef *temp;
-    int count = 0;
+    char *extFilename;                          /* the .ext file name (baseFilename + ".ext"). */
+    FILE *extFile;                              /* output file handle. */
+    ExternalRef *curr;                          /* iterator over the externalRefs list. */
+    ExternalRef *refs[MEMORY_SIZE];             /* temp array of pointers to external refs for sorting. */
+    ExternalRef *temp;                          /* held value during insertion sort. */
+    int count = 0;                              /* number of external refs collected so far. */
     int i, j;
 
     if (externalRefs == NULL) {
@@ -170,7 +169,7 @@ int write_output_files(const char *baseFilename, SymbolNode *symTable,
                        CodeWord codeImage[], const int ic,
                        int dataImage[], const int dc,
                        ExternalRef *externalRefs) {
-    int result = 1;
+    int result = 1;                             /* 0 if any write failed, 1 if all succeeded. */
 
     if (!write_ob_file(baseFilename, codeImage, ic, dataImage, dc)) {
         result = 0;

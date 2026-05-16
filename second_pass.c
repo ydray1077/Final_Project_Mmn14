@@ -155,14 +155,14 @@ static void resolve_instruction_operands(const char *line, int *pos,
                                          CodeWord codeImage[],
                                          ExternalRef **externalRefs,
                                          const int lineNumber, int *errorsFound) {
-    const commandDef *cmd;
-    char op1[MAX_LABEL_LENGTH] = {0};
-    char op2[MAX_LABEL_LENGTH] = {0};
-    int opCount = 0;
-    int srcMode = 0;
-    int destMode = 0;
-    int op1Mode;
-    int instructionAddr = *currentInstructionAddress;
+    const commandDef *cmd;                              /* pointer to the command definition from the commands table. */
+    char op1[MAX_LABEL_LENGTH] = {0};                   /* the source operand string as written in source. */
+    char op2[MAX_LABEL_LENGTH] = {0};                   /* the destination operand string as written in source. */
+    int opCount = 0;                                    /* number of operands found on this line (0, 1 or 2). */
+    int srcMode = 0;                                    /* addressing mode of op1 when there are 2 operands. */
+    int destMode = 0;                                   /* addressing mode of the destination operand. */
+    int op1Mode;                                        /* the actual mode of op1 - srcMode if 2 ops, destMode if only 1. */
+    int instructionAddr = *currentInstructionAddress;   /* snapshot of the start address before we advance. */
 
     cmd = get_command(command);
     if (cmd == NULL) {
@@ -205,6 +205,7 @@ static void resolve_instruction_operands(const char *line, int *pos,
         }
         if (op1Mode == MODE_DIRECT || op1Mode == MODE_RELATIVE) {
             const char *op1Name;
+            /* for relative mode the operand starts with '%' that is just the mode marker - skip it. */
             if (op1Mode == MODE_RELATIVE) {
                 op1Name = op1 + 1;
             } else {
@@ -220,6 +221,7 @@ static void resolve_instruction_operands(const char *line, int *pos,
     /* resolve op2 if it is a label - same '%' strip rule. */
     if (opCount == 2 && (destMode == MODE_DIRECT || destMode == MODE_RELATIVE)) {
         const char *op2Name;
+        /* same '%' strip rule for op2 in relative mode. */
         if (destMode == MODE_RELATIVE) {
             op2Name = op2 + 1;
         } else {
@@ -237,11 +239,11 @@ static void resolve_instruction_operands(const char *line, int *pos,
 
 int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
                     CodeWord codeImage[], ExternalRef **externalRefs) {
-    char line[MAX_LINE_LENGTH];
-    int lineNumber = 0;
-    int errorsFound = 0;
-    int currentInstructionAddress = INITIAL_IC;
-    FILE *file;
+    char line[MAX_LINE_LENGTH];                  /* fgets buffer for one line of .am. */
+    int lineNumber = 0;                          /* line counter for error messages, 1-based. */
+    int errorsFound = 0;                         /* set to 1 if any error was found in this pass. */
+    int currentInstructionAddress = INITIAL_IC;  /* address of the instruction being processed now. advances per instruction. */
+    FILE *file;                                  /* the .am input file handle. */
 
     (void)ic;
 

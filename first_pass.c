@@ -68,17 +68,17 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 					   int *IC, CodeWord codeImage[], SymbolNode **symboleTable,
 					   int lineNumber, int *errorsFound) {
 
-	const commandDef *cmd;
-	char op1[MAX_LABEL_LENGTH] = {0};
-	char op2[MAX_LABEL_LENGTH] = {0};
-	int opCount = 0;
-	int operandIndex = 0;
-	int srcMode = 0, destMode = 0;
-	int firstWord = 0;
-	char *currentOp;
-	int currentMode;
-	int k;
-	int regNum;
+	const commandDef *cmd;                       /* pointer to the command definition from the commands table. */
+	char op1[MAX_LABEL_LENGTH] = {0};            /* the source operand string as written in source. */
+	char op2[MAX_LABEL_LENGTH] = {0};            /* the destination operand string as written in source. */
+	int opCount = 0;                             /* number of operands found on this line (0, 1 or 2). */
+	int operandIndex = 0;                        /* cursor position when writing into op1 / op2. */
+	int srcMode = 0, destMode = 0;               /* addressing modes for source and destination. */
+	int firstWord = 0;                           /* the encoded 12 bit value of the first instruction word. */
+	char *currentOp;                             /* points to op1 or op2 in the operand encoding loop. */
+	int currentMode;                             /* mode of currentOp in the operand encoding loop. */
+	int k;                                       /* loop index over the operands. */
+	int regNum;                                  /* register number 0-7 when encoding a register operand. */
 
 
     /* find the command in the instructions table */
@@ -239,21 +239,21 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 }
 
 	int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int *DC, CodeWord codeImage[], int dataImage[] ) {
-		FILE *file;
-		char line[MAX_LINE_LENGTH];
-		int lineNumber = 0;
-		int errorsFound = 0;
-		int tempUtilResult = 0;
-		int commaExpected = 0;
-		int emptyData = 1;
-		char word[MAX_LINE_LENGTH];
-		int lineIndex = 0;
-		int bufferIndex = 0;
-		int isLabel = 0;
-		char label[MAX_LABEL_LENGTH] = {0};
-		char command[MAX_LINE_LENGTH] = {0};
-		int actualLabelLength = 0;
-		int c;
+		FILE *file;                              /* input .am file handle. */
+		char line[MAX_LINE_LENGTH];              /* fgets buffer for one line. */
+		int lineNumber = 0;                      /* line counter for error messages, 1-based. */
+		int errorsFound = 0;                     /* set to 1 if any error was found in this pass. */
+		int tempUtilResult = 0;                  /* return value from is_legal_macro_or_label_name. */
+		int commaExpected = 0;                   /* in .data parsing - 1 means we expect a comma next, 0 a number. */
+		int emptyData = 1;                       /* in .data parsing - 1 if no values found yet, 0 if at least one. */
+		char word[MAX_LINE_LENGTH];              /* first token of the line - either a label or a command. */
+		int lineIndex = 0;                       /* cursor position in the line buffer. */
+		int bufferIndex = 0;                     /* cursor position in the output buffer (word/label/command). */
+		int isLabel = 0;                         /* flag: 1 if the first token was a label declaration. */
+		char label[MAX_LABEL_LENGTH] = {0};      /* label name extracted from the line if isLabel is 1. */
+		char command[MAX_LINE_LENGTH] = {0};     /* command or directive name (after the label if any). */
+		int actualLabelLength = 0;               /* true length of the label in source, even past the buffer. */
+		int c;                                   /* used by fgetc when we consume the rest of a too-long line. */
 
 		/*initialyze counters*/
 		*IC = INITIAL_IC;
@@ -366,7 +366,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 						}
 						else {
 
-							/* adding to the sum of the data counter and saving the char into the array */
+							/* skip the opening quote and copy every char of the string into dataImage until the closing quote. */
 							lineIndex++;
 							while (line[lineIndex] != '\"' && line[lineIndex] != '\0') {
 								dataImage[*DC] = line[lineIndex];
@@ -401,7 +401,8 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 						commaExpected = 0;
 						emptyData = 1;
 
-
+						/* loop over the .data values, alternating between numbers and commas. */
+						/* commaExpected tracks if the next non-space char should be a comma or a number. */
 						while (line[lineIndex] != '\0') {
 							if (isspace(line[lineIndex])) {
 								lineIndex++;

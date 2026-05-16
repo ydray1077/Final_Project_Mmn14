@@ -13,17 +13,17 @@
 
 int pre_assembler(const char *filename) {
 
-    FILE *fileAs = NULL, *fileAm = NULL;
-    char line[MAX_LINE_LEN];
-    char tempLine[MAX_LINE_LEN];
-    char *currMacroName;
-    char *word;
-    int isMacro = 0;
+    FILE *fileAs = NULL, *fileAm = NULL;     /* input .as and output .am file handles. */
+    char line[MAX_LINE_LEN];                 /* fgets buffer for one line of input. */
+    char tempLine[MAX_LINE_LEN];             /* working copy of line, used because strtok overwrites it. */
+    char *currMacroName;                     /* name of the macro currently being defined. */
+    char *word;                              /* first token of the current line. */
+    int isMacro = 0;                         /* flag: 1 if we are inside a mcro/mcroend block. */
 
-    MacroNode *macroHeadList = NULL;
-    MacroNode *currentMacro = NULL;
-    MacroNode *foundMacro = NULL;
-    MacroLine *lineAssistant = NULL;
+    MacroNode *macroHeadList = NULL;         /* head of the macro definitions list built during this pass. */
+    MacroNode *currentMacro = NULL;          /* the macro that is currently being filled with lines. */
+    MacroNode *foundMacro = NULL;            /* the macro to expand when a regular line is actually a macro call. */
+    MacroLine *lineAssistant = NULL;         /* iterator over the lines of a macro during expansion. */
 
 
 
@@ -122,8 +122,7 @@ int pre_assembler(const char *filename) {
                 foundMacro = NULL;
 
             if (foundMacro != NULL) {
-
-
+                /* macro call detected - write all lines of the macro to .am instead of the call line. */
                 lineAssistant = foundMacro -> lineHead;
                 while (lineAssistant != NULL) {
                     fprintf(fileAm, "%s", lineAssistant -> lineContent);

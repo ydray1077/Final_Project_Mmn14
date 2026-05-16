@@ -57,19 +57,19 @@
 
 int main(int argc, char *argv[]) {
 
-    int index = 1;
-    int hadAnyError = 0;
-    int passZeroResult = 0;
-    int firstPassResult = 0;
-    int secondPassResult = 0;
-    int outputResult = 0;
-    int ic = 0;
-    int dc = 0;
-    CodeWord codeImage[MEMORY_SIZE] = {{0}};
-    int dataImage[MEMORY_SIZE] = {0};
-    SymbolNode *symbolTable = NULL;
-    ExternalRef *externalRefs = NULL;
-    char *amFilename = NULL;
+    int index = 1;                              /* current position in argv. starts at 1 to skip program name. */
+    int hadAnyError = 0;                        /* set to 1 if any file had an error. controls the final exit code. */
+    int passZeroResult = 0;                     /* return value of pre_assembler. */
+    int firstPassResult = 0;                    /* return value of run_first_pass. */
+    int secondPassResult = 0;                   /* return value of run_second_pass. */
+    int outputResult = 0;                       /* return value of write_output_files. */
+    int ic = 0;                                 /* final IC at end of first pass (code section size + INITIAL_IC). */
+    int dc = 0;                                 /* final DC at end of first pass (data section size). */
+    CodeWord codeImage[MEMORY_SIZE] = {{0}};    /* code section buffer, indexed by absolute address from INITIAL_IC. */
+    int dataImage[MEMORY_SIZE] = {0};           /* data section buffer, indexed from 0. */
+    SymbolNode *symbolTable = NULL;             /* head of the symbol table linked list for the current file. */
+    ExternalRef *externalRefs = NULL;           /* head of the external refs list for the current file. */
+    char *amFilename = NULL;                    /* the .am file name built from argv + ".am". freed each iteration. */
     if (argc < 2) {
         printf("Error (%d): no input file provided", NO_INPUT_FILE_PROVIDED);
         return NO_INPUT_FILE_PROVIDED;
