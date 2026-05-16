@@ -1,5 +1,5 @@
-lea #5, r1                ; שגיאה: lea מקבלת רק תווית כמקור
-jmp #100                  ; שגיאה: jmp לא מקבלת מיעון מיידי
-stop r1                   ; שגיאה: stop לא מקבלת אופרנדים
+lea #5, r1                ; Error: lea accepts only a label as source
+jmp #100                  ; Error: jmp does not accept immediate addressing
+stop r1                   ; Error: stop does not accept operands
 .extern EXT
-jsr %EXT                  ; שגיאה: מיעון יחסי לסמל חיצוני אסור
+jsr %EXT                  ; Error: Relative addressing to an external symbol is forbidden

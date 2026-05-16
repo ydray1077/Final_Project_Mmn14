@@ -1,6 +1,6 @@
-VERYLONGVALUETHATISWAYBEYOND31CHARACTERS: stop ; שגיאה: תווית ארוכה מדי
+VERYLONGVALUETHATISWAYBEYOND31CHARACTERS: stop ; Error: Label is too long
 MYLAB: inc r1
-MYLAB: dec r2             ; שגיאה: הגדרת תווית כפולה
+MYLAB: dec r2             ; Error: Duplicate label definition
 .extern EXT
-.entry EXT                ; שגיאה: סמל לא יכול להיות גם extern וגם entry
-.entry UNDEFINED          ; שגיאה: סמל entry לא מוגדר בקובץ
+.entry EXT                ; Error: Symbol cannot be both extern and entry
+.entry UNDEFINED          ; Error: entry symbol is not defined in the file

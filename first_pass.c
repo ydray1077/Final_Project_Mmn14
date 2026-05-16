@@ -100,9 +100,22 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 			add_symbol(symboleTable, label, *IC, SYM_CODE);
 		}
 	}
+	/*
+
+
+
+	if (line[lineIndex] != '\0') {
+		while (line[*lineIndex] != '\0' && line[*lineIndex] != ',' && !isspace(line[*lineIndex])) {*/
 
     /* extract operands from the line */
     while (isspace(line[*lineIndex])) (*lineIndex)++;
+
+	/* a comma before the first operand is an error. */
+	if (line[*lineIndex] == ',') {
+		printf("Error in line %d: unexpected comma before the first operand.\n", lineNumber);
+		*errorsFound = 1;
+		return;
+	}
 
     if (line[*lineIndex] != '\0') {
         while (line[*lineIndex] != '\0' && line[*lineIndex] != ',' && !isspace(line[*lineIndex])) {
@@ -123,8 +136,14 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
         if (line[*lineIndex] == ',') {
             (*lineIndex)++;
             while (isspace(line[*lineIndex])) (*lineIndex)++;
+        	/* a second comma right after the first is an error. */
+        	if (line[*lineIndex] == ',' || line[*lineIndex] == '\0') {
+        		printf("Error in line %d: missing operand after comma.\n", lineNumber);
+        		*errorsFound = 1;
+        		return;
+        	}
             operandIndex = 0;
-            while (line[*lineIndex] != '\0' && !isspace(line[*lineIndex])) {
+            while (line[*lineIndex] != '\0' && line[*lineIndex] != ',' && !isspace(line[*lineIndex])) {
                 if (operandIndex < MAX_LABEL_LENGTH - 1) {
 	                op2[operandIndex] = line[(*lineIndex)];
                 	operandIndex++;
@@ -303,14 +322,11 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 					errorsFound = 1;
 					isLabel = 0;
 				}
-				else {
-					/* check the correctness of the label name */
-					tempUtilResult = is_legal_macro_or_label_name(label, 0);
-					if (tempUtilResult != VALID_NAME) {
-						print_first_pass_errors(lineNumber, tempUtilResult);
-						errorsFound = 1;
-						isLabel = 0;
-					}
+				tempUtilResult = is_legal_macro_or_label_name(label, 0);
+				if (tempUtilResult != VALID_NAME) {
+					print_first_pass_errors(lineNumber, tempUtilResult);
+					errorsFound = 1;
+					continue;
 				}
 			}
 
