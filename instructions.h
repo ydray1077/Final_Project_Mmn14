@@ -29,14 +29,14 @@ typedef struct {
 } commandDef;
 
 /* declaration of global variables */
-extern const int NUM_COMMANDS;
-extern const commandDef commandsTable[16];
+extern const int NUM_COMMANDS;         /* number of commands in the table (16). */
+extern const commandDef commandsTable[16];   /* the full commands table - one entry per opcode. */
 
-/* Function that receive a command name and return a pointer on her */
+/* find a command by name in commandsTable. return its def, or NULL if not found. */
 const commandDef* get_command(const char *name);
 
-
-/* check if teh addressing mode is legal by "allowes_modes_mask" */
+/* return 1 if the given addressing mode is allowed by allowedModesMask, 0 otherwise. */
+/* the mask is a bitmask of M_IMM, M_DIR, M_REL, M_REG. */
 int is_mode_allowed(int allowedModesMask, int mode);
 
 #endif

@@ -290,12 +290,12 @@ int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
                    strcmp(command, ".data") == 0 ||
                    strcmp(command, ".string") == 0) {
             /* nothing to do in second pass */
-                   } else if (command[0] != '\0') {
-                       resolve_instruction_operands(line, &i, command,
-                                                    symTable, &currentInstructionAddress,
-                                                    codeImage, externalRefs,
-                                                    lineNumber, &errorsFound);
-                   }
+        } else if (command[0] != '\0') {
+            resolve_instruction_operands(line, &i, command,
+                                         symTable, &currentInstructionAddress,
+                                         codeImage, externalRefs,
+                                         lineNumber, &errorsFound);
+        }
     }
 
     fclose(file);

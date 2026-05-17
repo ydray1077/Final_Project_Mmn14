@@ -6,7 +6,18 @@
 #include "code_word.h"
 
 
-/* write all the output files: .ob, .ent, .ext. return 1 if ok, 0 if not. */
+/* write the output files for one source. */
+/* always writes baseFilename.ob (the machine code). */
+/* writes baseFilename.ent only if at least one SYM_ENTRY exists in symTable. */
+/* writes baseFilename.ext only if externalRefs is not empty. */
+/* baseFilename - the source file name without extension. */
+/* symTable     - the symbol table after second pass. */
+/* codeImage    - the code image; used from INITIAL_IC up to ic-1. */
+/* ic           - the final IC at end of first pass. */
+/* dataImage    - the data image; used from 0 up to dc-1. */
+/* dc           - the final DC at end of first pass. */
+/* externalRefs - head of the external refs list. */
+/* return 1 on success, 0 if any file write failed. */
 int write_output_files(const char *baseFilename, SymbolNode *symTable,
                        CodeWord codeImage[], const int ic,
                        int dataImage[], const int dc,

@@ -67,16 +67,16 @@ void add_line_to_macro_node(MacroNode *currMacro, char *line) {
     }
 }
 
-    MacroNode* find_macro_with_name(MacroNode *head, char *name) {
-        MacroNode *p = head;        /* iterator over the macro list. */
-        while (p != NULL) {
-            if (strcmp(p->macroName,name) == 0) {
-                return p;
-            }
-            p = p->next;
+MacroNode* find_macro_with_name(MacroNode *head, char *name) {
+    MacroNode *p = head;        /* iterator over the macro list. */
+    while (p != NULL) {
+        if (strcmp(p->macroName, name) == 0) {
+            return p;
         }
-    return NULL;
+        p = p->next;
     }
+    return NULL;
+}
 
 void free_macro_list(MacroNode *head) {
     MacroNode *currMacro = head;    /* iterator over the macro list. */

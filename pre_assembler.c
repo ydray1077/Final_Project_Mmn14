@@ -113,7 +113,7 @@ int pre_assembler(const char *filename) {
         else if (isMacro) {
             if (currentMacro != NULL)
                 add_line_to_macro_node(currentMacro, line);
-                }
+        }
 
         else {
             if (word!= NULL)
