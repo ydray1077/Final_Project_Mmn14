@@ -11,7 +11,6 @@
 
 
 int is_empty_or_comment(char *line) {
-    /* TODO   להתמודד עם שורת הערה שארוכה יותר מ80 תווים   */
     char *pointer = line;
 
 
@@ -118,7 +117,7 @@ int is_legal_macro_or_label_name(const char *name, const int allowUnderscore) {
     return VALID_NAME;
 }
 
-/* determines the addressing mode of an operand. */
+/* find the addressing mode of an operand by looking at its first chars. */
 int determine_addressing_mode(char *operand) {
     /* Immediate addressing mode */
     if (operand[0] == '#') return 0;

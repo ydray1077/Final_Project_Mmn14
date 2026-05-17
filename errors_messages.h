@@ -1,9 +1,3 @@
-/*
- * errors_messages.h
- * Defines all error codes used for error handling across the different
- * phases of the assembler (pre-assembler, first pass, second pass).
- */
-
 #ifndef MAMAN_14_ERRORS_MESSAGES_H
 #define MAMAN_14_ERRORS_MESSAGES_H
 

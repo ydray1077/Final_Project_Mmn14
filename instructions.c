@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stddef.h>
 
-/* setting the exact number of instructions in the table */
+/* the exact number of instructions in the table. */
 const int NUM_COMMANDS = 16;
 
 /*  the complete dictionary of assembly instructions */
@@ -27,7 +27,7 @@ const commandDef commandsTable[16] = {
     { "stop", 15,  0,  0,  0,0 }
 };
 
-/* searching an instruction in the dictionary function */
+/* search a command in the table by name. return pointer to its def, or NULL if not found. */
 const commandDef* get_command(const char *name) {
     int cmdIndex;        /* iterator over the commands table. */
 

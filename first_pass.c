@@ -59,10 +59,8 @@ void print_first_pass_errors(int lineNumber, int errorCode) {
     }
 }
 
-/* * Main function to parse code instructions and encode them into the memory image.
- * Handles label insertion, operand extraction, addressing mode determination,
- * and bitwise encoding of the instruction words.
- */
+/* parse one code instruction and encode it into the code image. */
+/* handles label insertion, operand extraction, mode validation, and bitwise encoding. */
 void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, char *label,
                        int *IC, CodeWord codeImage[], SymbolNode **symboleTable,
                        int lineNumber, int *errorsFound) {
@@ -242,10 +240,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
     }
 }
 
-/*
- * Main loop of the first pass.
- * Reads the .am file, builds symbol table, and encodes the first instruction words.
- */
+/* main loop of the first pass - read the .am file, build the symbol table, encode the first words. */
 int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int *DC, CodeWord codeImage[], int dataImage[] ) {
     FILE *file;                              /* input .am file handle. */
     char line[MAX_LINE_LENGTH];              /* fgets buffer for one line. */
