@@ -9,7 +9,7 @@ CC = gcc
 CFLAGS = -Wall -ansi -pedantic -g
 
 # Base name of the executable (without .exe)
-TARGET = maman14
+TARGET = Maman_14
 
 # Detect Windows vs Linux and set platform-specific values once
 ifeq ($(OS),Windows_NT)
