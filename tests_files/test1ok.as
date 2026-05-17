@@ -1,4 +1,3 @@
-; file ok1_ps.as
 
 .entry LIST
 .extern W
