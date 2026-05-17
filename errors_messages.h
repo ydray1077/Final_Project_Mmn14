@@ -2,7 +2,7 @@
 #define MAMAN_14_ERRORS_MESSAGES_H
 
 /* General / File errors */
-#define NO_INPUT_FILE_PROVIDED      1       /* maman_14.c - main() */
+#define NO_INPUT_FILE_PROVIDED      1       /* Maman_14.c - main() */
 #define COUlD_NOT_OPEN_PROJECT_FILES     2
 
 /* Pre-Assembler errors */

@@ -36,8 +36,8 @@ all: $(TARGET)$(EXE)
 $(TARGET)$(EXE): $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)$(EXE)
 
-# Compile maman_14.c into maman_14.o
-maman_14.o: maman_14.c utils.h errors_messages.h pre_assembler.h first_pass.h second_pass.h external_refs.h symbol_table.h code_word.h output.h
+# Compile Maman_14.c into maman_14.o
+maman_14.o: Maman_14.c utils.h errors_messages.h pre_assembler.h first_pass.h second_pass.h external_refs.h symbol_table.h code_word.h output.h
 	$(CC) $(CFLAGS) -c maman_14.c -o maman_14.o
 
 # Compile pre_assembler.c into pre_assembler.o
