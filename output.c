@@ -56,7 +56,8 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     SymbolNode *entries[MEMORY_SIZE];           /* temp array of pointers to SYM_ENTRY nodes for sorting. */
     SymbolNode *temp;                           /* held value during insertion sort. */
     int count = 0;                              /* number of entry symbols collected so far. */
-    int i, j;
+    int insertPos;                              /* outer index - the entry we are placing into its sorted spot. */
+    int comparePos;                             /* inner index - walks back to find the right slot for insertPos. */
 
     /* collect all entry symbols */
     for (curr = symTable; curr != NULL; curr = curr->next) {
@@ -71,14 +72,14 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     }
 
     /* sort entries by address (insertion sort) */
-    for (i = 1; i < count; i++) {
-        temp = entries[i];
-        j = i - 1;
-        while (j >= 0 && entries[j]->value > temp->value) {
-            entries[j + 1] = entries[j];
-            j--;
+    for (insertPos = 1; insertPos < count; insertPos++) {
+        temp = entries[insertPos];
+        comparePos = insertPos - 1;
+        while (comparePos >= 0 && entries[comparePos]->value > temp->value) {
+            entries[comparePos + 1] = entries[comparePos];
+            comparePos--;
         }
-        entries[j + 1] = temp;
+        entries[comparePos + 1] = temp;
     }
 
     /* build the filename */
@@ -98,8 +99,8 @@ static int write_ent_file(const char *baseFilename, SymbolNode *symTable) {
     }
 
     /* write the entries in sorted order */
-    for (i = 0; i < count; i++) {
-        fprintf(entFile, "%s %04d\n", entries[i]->name, entries[i]->value);
+    for (insertPos = 0; insertPos < count; insertPos++) {
+        fprintf(entFile, "%s %04d\n", entries[insertPos]->name, entries[insertPos]->value);
     }
 
     fclose(entFile);
@@ -116,7 +117,8 @@ static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
     ExternalRef *refs[MEMORY_SIZE];             /* temp array of pointers to external refs for sorting. */
     ExternalRef *temp;                          /* held value during insertion sort. */
     int count = 0;                              /* number of external refs collected so far. */
-    int i, j;
+    int insertPos;                              /* outer index - the ref we are placing into its sorted spot. */
+    int comparePos;                             /* inner index - walks back to find the right slot for insertPos. */
 
     if (externalRefs == NULL) {
         return 1;
@@ -129,14 +131,14 @@ static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
     }
 
     /* sort refs by address (insertion sort) */
-    for (i = 1; i < count; i++) {
-        temp = refs[i];
-        j = i - 1;
-        while (j >= 0 && refs[j]->address > temp->address) {
-            refs[j + 1] = refs[j];
-            j--;
+    for (insertPos = 1; insertPos < count; insertPos++) {
+        temp = refs[insertPos];
+        comparePos = insertPos - 1;
+        while (comparePos >= 0 && refs[comparePos]->address > temp->address) {
+            refs[comparePos + 1] = refs[comparePos];
+            comparePos--;
         }
-        refs[j + 1] = temp;
+        refs[comparePos + 1] = temp;
     }
 
     /* build the filename */
@@ -156,8 +158,8 @@ static int write_ext_file(const char *baseFilename, ExternalRef *externalRefs) {
     }
 
     /* write the refs in sorted order */
-    for (i = 0; i < count; i++) {
-        fprintf(extFile, "%s %04d\n", refs[i]->name, refs[i]->address);
+    for (insertPos = 0; insertPos < count; insertPos++) {
+        fprintf(extFile, "%s %04d\n", refs[insertPos]->name, refs[insertPos]->address);
     }
 
     fclose(extFile);

@@ -37,18 +37,18 @@ static void print_second_pass_errors(const int lineNumber, const int errorCode,
 
 /* read next token from line at *pos. stops on whitespace, end of string, or any char in stopChars. */
 static int read_token(const char *line, int *pos, char *out, const int maxLen, const char *stopChars) {
-    int j = 0;          /* write position in the output buffer. */
+    int outIndex = 0;          /* write position in the output buffer. */
 
     /* copy chars one by one until we hit a stop condition. extras past maxLen are dropped silently. */
     while (line[*pos] != '\0' && !isspace(line[*pos]) && strchr(stopChars, line[*pos]) == NULL) {
-        if (j < maxLen - 1) {
-            out[j] = line[*pos];
-            j++;
+        if (outIndex < maxLen - 1) {
+            out[outIndex] = line[*pos];
+            outIndex++;
         }
         (*pos)++;
     }
-    out[j] = '\0';
-    return j;
+    out[outIndex] = '\0';
+    return outIndex;
 }
 
 /* handle a .entry line - read the operand and mark the symbol as entry in the table. */
@@ -228,6 +228,9 @@ int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
     int errorsFound = 0;                         /* set to 1 if any error was found in this pass. */
     int currentInstructionAddress = INITIAL_IC;  /* address of the instruction being processed now. advances per instruction. */
     FILE *file;                                  /* the .am input file handle. */
+    int lineIdx;                                 /* cursor position in the line buffer. */
+    char firstWord[MAX_LINE_LENGTH];             /* the first word read from the line - label or command. */
+    char command[MAX_LINE_LENGTH];               /* the command or directive name after the label if any. */
 
     (void)ic;
 
@@ -238,9 +241,9 @@ int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
     }
 
     while (fgets(line, MAX_LINE_LENGTH, file) != NULL) {
-        int i = 0;
-        char firstWord[MAX_LINE_LENGTH] = {0};
-        char command[MAX_LINE_LENGTH] = {0};
+        lineIdx = 0;
+        memset(firstWord, 0, MAX_LINE_LENGTH);
+        memset(command, 0, MAX_LINE_LENGTH);
 
         lineNumber++;
 
@@ -249,16 +252,16 @@ int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
         }
 
         /* skip leading whitespace */
-        while (isspace(line[i])) i++;
+        while (isspace(line[lineIdx])) lineIdx++;
 
         /* read the first word - it could be a label or a command */
-        read_token(line, &i, firstWord, MAX_LINE_LENGTH, ":");
+        read_token(line, &lineIdx, firstWord, MAX_LINE_LENGTH, ":");
 
         /* if next char is ':' - the first word was a label. skip it and read the real command word after it. */
-        if (line[i] == ':') {
-            i++;
-            while (isspace(line[i])) i++;
-            read_token(line, &i, command, MAX_LINE_LENGTH, ":");
+        if (line[lineIdx] == ':') {
+            lineIdx++;
+            while (isspace(line[lineIdx])) lineIdx++;
+            read_token(line, &lineIdx, command, MAX_LINE_LENGTH, ":");
         } else {
             strcpy(command, firstWord);
         }
@@ -269,13 +272,13 @@ int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
          * everything else is an instruction - resolve label operands.
          */
         if (strcmp(command, ".entry") == 0) {
-            handle_entry_directive(line, &i, symTable, lineNumber, &errorsFound);
+            handle_entry_directive(line, &lineIdx, symTable, lineNumber, &errorsFound);
         } else if (strcmp(command, ".extern") == 0 ||
                    strcmp(command, ".data") == 0 ||
                    strcmp(command, ".string") == 0) {
             /* nothing to do in second pass */
         } else if (command[0] != '\0') {
-            resolve_instruction_operands(line, &i, command,
+            resolve_instruction_operands(line, &lineIdx, command,
                                          symTable, &currentInstructionAddress,
                                          codeImage, externalRefs,
                                          lineNumber, &errorsFound);

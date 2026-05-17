@@ -76,7 +76,7 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
     int firstWord = 0;                           /* the encoded 12 bit value of the first instruction word. */
     char *currentOp;                             /* points to op1 or op2 in the operand encoding loop. */
     int currentMode;                             /* mode of currentOp in the operand encoding loop. */
-    int k;                                       /* loop index over the operands. */
+    int opIndex;                                 /* loop index over the operands. */
     int regNum;                                  /* register number 0-7 when encoding a register operand. */
 
 
@@ -203,10 +203,10 @@ void parse_instruction(char *line, int *lineIndex, char *command, int isLabel, c
 
     /* encode subsequent words for operands if present */
     if (opCount >= 1) {
-        for (k = 0; k < opCount; k++) {
+        for (opIndex = 0; opIndex < opCount; opIndex++) {
             /* logic for selecting the correct operand */
             if (opCount == 2) {
-                if (k == 0) {
+                if (opIndex == 0) {
                     currentOp = op1;
                     currentMode = srcMode;
                 } else {
@@ -261,7 +261,10 @@ int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int
     char label[MAX_LABEL_LENGTH] = {0};      /* label name extracted from the line if isLabel is 1. */
     char command[MAX_LINE_LENGTH] = {0};     /* command or directive name (after the label if any). */
     int actualLabelLength = 0;               /* true length of the label in source, even past the buffer. */
-    int c;                                   /* used by fgetc when we consume the rest of a too-long line. */
+    int extraChar;                           /* char from fgetc when we throw away the rest of a too-long line. */
+    int numCharIdx;                          /* index into tempNum buffer while reading a .data value. */
+    char tempNum[30];                        /* buffer that holds a .data value as a string before atoi. */
+    int numValue;                            /* the int value of a .data entry after atoi, before range check. */
 
     /* initialyze counters */
     *IC = INITIAL_IC;
@@ -289,7 +292,7 @@ int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int
             printf("Error in line %d: line is too long (max 80 characters).\n", lineNumber);
             errorsFound = 1;
             /* consume the rest of the line until newline or EOF */
-            while ((c = fgetc(file)) != EOF && c != '\n') {
+            while ((extraChar = fgetc(file)) != EOF && extraChar != '\n') {
                 /* throw away the extra chars */
             }
             continue;
@@ -430,12 +433,11 @@ int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int
                     /* situation cases that check the corectness of the signed number we wish to add to the data image */
                     else if (isdigit(line[lineIndex]) || line[lineIndex] == '+' || line[lineIndex] == '-') {
 
-                        char tempNum[30];
-                        int t = 0;
+                        numCharIdx = 0;
 
                         if (line[lineIndex] == '+' || line[lineIndex] == '-') {
-                            tempNum[t] = line[lineIndex];
-                            t++;
+                            tempNum[numCharIdx] = line[lineIndex];
+                            numCharIdx++;
                             lineIndex++;
                         }
 
@@ -447,28 +449,23 @@ int run_first_pass(const char *filename, SymbolNode **symboleTable, int *IC, int
                         }
 
                         while (isdigit(line[lineIndex])) {
-                            tempNum[t] = line[lineIndex];
-                            t++;
+                            tempNum[numCharIdx] = line[lineIndex];
+                            numCharIdx++;
                             lineIndex++;
                         }
 
-                        /*adding the number the data image array with stop sign */
-                        tempNum[t] = '\0';
+                        /* adding the number the data image array with stop sign */
+                        tempNum[numCharIdx] = '\0';
 
-                        /* check the value fits in 12 bit two's complement range. the assumption is that the machine is 12 bit
-                         * and have 4096 memory cells.
-                         */
-
-                        {
-                            int numValue = atoi(tempNum);
-                            if (numValue < -2048 || numValue > 2047) {
-                                printf("Error in line %d: data value %d is out of range (-2048 to 2047).\n",
-                                       lineNumber, numValue);
-                                errorsFound = 1;
-                                break;
-                            }
-                            dataImage[*DC] = numValue;
+                        /* check the value fits in 12 bit two's complement range. assumption: the machine is 12 bit and has 4096 cells. */
+                        numValue = atoi(tempNum);
+                        if (numValue < -2048 || numValue > 2047) {
+                            printf("Error in line %d: data value %d is out of range (-2048 to 2047).\n",
+                                   lineNumber, numValue);
+                            errorsFound = 1;
+                            break;
                         }
+                        dataImage[*DC] = numValue;
                         (*DC) ++;
                         commaExpected = 1;
                         emptyData = 0;
