@@ -35,10 +35,12 @@ static void print_second_pass_errors(const int lineNumber, const int errorCode,
     }
 }
 
-/* read next word from line at *pos. stops on space, ':' or end. */
-static int read_word(const char *line, int *pos, char *out, const int maxLen) {
-    int j = 0;
-    while (!isspace(line[*pos]) && line[*pos] != '\0' && line[*pos] != ':') {
+/* read next token from line at *pos. stops on whitespace, end of string, or any char in stopChars. */
+static int read_token(const char *line, int *pos, char *out, const int maxLen, const char *stopChars) {
+    int j = 0;          /* write position in the output buffer. */
+
+    /* copy chars one by one until we hit a stop condition. extras past maxLen are dropped silently. */
+    while (line[*pos] != '\0' && !isspace(line[*pos]) && strchr(stopChars, line[*pos]) == NULL) {
         if (j < maxLen - 1) {
             out[j] = line[*pos];
             j++;
@@ -49,10 +51,25 @@ static int read_word(const char *line, int *pos, char *out, const int maxLen) {
     return j;
 }
 
-/* mark a symbol as SYM_ENTRY. error if missing or extern, silent if already entry. */
-static void mark_symbol_as_entry(SymbolNode *symTable, const char *operandLabel,
-                                 const int lineNumber, int *errorsFound) {
-    SymbolNode *foundSymbol = find_symbol(symTable, operandLabel);
+/* handle a .entry line - read the operand and mark the symbol as entry in the table. */
+/* error if symbol is not found or is .extern. silent if it is already entry. */
+static void handle_entry_directive(const char *line, int *pos,
+                                   SymbolNode *symTable, const int lineNumber,
+                                   int *errorsFound) {
+    char operandLabel[MAX_LABEL_LENGTH] = {0};
+    int len;
+    SymbolNode *foundSymbol;
+
+    while (isspace(line[*pos])) (*pos)++;
+    len = read_token(line, pos, operandLabel, MAX_LABEL_LENGTH, ":");
+
+    if (len == 0) {
+        print_second_pass_errors(lineNumber, ENTRY_NO_OPERAND, NULL);
+        *errorsFound = 1;
+        return;
+    }
+
+    foundSymbol = find_symbol(symTable, operandLabel);
 
     if (foundSymbol == NULL) {
         print_second_pass_errors(lineNumber, ENTRY_SYMBOL_NOT_FOUND, operandLabel);
@@ -66,45 +83,12 @@ static void mark_symbol_as_entry(SymbolNode *symTable, const char *operandLabel,
         return;
     }
 
-    /* if already entry - silent ignore. spec says repeat is not an error. */
+    /* if already entry - silent ignore. the spec says repeat is not an error. */
     if (foundSymbol->type == SYM_ENTRY) {
         return;
     }
 
     foundSymbol->type = SYM_ENTRY;
-}
-
-/* handle a .entry line - read the operand and mark the symbol as entry. */
-static void handle_entry_directive(const char *line, int *pos,
-                                   SymbolNode *symTable, const int lineNumber,
-                                   int *errorsFound) {
-    char operandLabel[MAX_LABEL_LENGTH] = {0};
-    int len;
-
-    while (isspace(line[*pos])) (*pos)++;
-    len = read_word(line, pos, operandLabel, MAX_LABEL_LENGTH);
-
-    if (len == 0) {
-        print_second_pass_errors(lineNumber, ENTRY_NO_OPERAND, NULL);
-        *errorsFound = 1;
-        return;
-    }
-
-    mark_symbol_as_entry(symTable, operandLabel, lineNumber, errorsFound);
-}
-
-/* read one operand from line at *pos. stops on space, ',' or end. */
-static int read_operand(const char *line, int *pos, char *out, const int maxLen) {
-    int j = 0;
-    while (line[*pos] != '\0' && line[*pos] != ',' && !isspace(line[*pos])) {
-        if (j < maxLen - 1) {
-            out[j] = line[*pos];
-            j++;
-        }
-        (*pos)++;
-    }
-    out[j] = '\0';
-    return j;
 }
 
 /* resolve one label operand and write value + ARE to codeImage. */
@@ -173,7 +157,7 @@ static void resolve_instruction_operands(const char *line, int *pos,
     /* read op1 if there is one */
     while (isspace(line[*pos])) (*pos)++;
     if (line[*pos] != '\0' && line[*pos] != '\n') {
-        read_operand(line, pos, op1, MAX_LABEL_LENGTH);
+        read_token(line, pos, op1, MAX_LABEL_LENGTH, ",");
         if (op1[0] != '\0') opCount = 1;
 
         /* skip the optional comma and whitespace */
@@ -183,7 +167,7 @@ static void resolve_instruction_operands(const char *line, int *pos,
 
         /* read op2 if there is one */
         if (line[*pos] != '\0' && line[*pos] != '\n') {
-            read_operand(line, pos, op2, MAX_LABEL_LENGTH);
+            read_token(line, pos, op2, MAX_LABEL_LENGTH, ",");
             if (op2[0] != '\0') opCount = 2;
         }
     }
@@ -268,13 +252,13 @@ int run_second_pass(const char *filename, SymbolNode *symTable, const int ic,
         while (isspace(line[i])) i++;
 
         /* read the first word - it could be a label or a command */
-        read_word(line, &i, firstWord, MAX_LINE_LENGTH);
+        read_token(line, &i, firstWord, MAX_LINE_LENGTH, ":");
 
         /* if next char is ':' - the first word was a label. skip it and read the real command word after it. */
         if (line[i] == ':') {
             i++;
             while (isspace(line[i])) i++;
-            read_word(line, &i, command, MAX_LINE_LENGTH);
+            read_token(line, &i, command, MAX_LINE_LENGTH, ":");
         } else {
             strcpy(command, firstWord);
         }

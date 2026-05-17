@@ -32,7 +32,7 @@ MacroNode* add_macro_to_node(MacroNode **head, char *name) {
 
 void add_line_to_macro_node(MacroNode *currMacro, char *line) {
     MacroLine *newLine;        /* the new line node we are creating. */
-    MacroLine *p;              /* iterator to find the tail of the macro lines list. */
+    MacroLine *walker;         /* iterator to find the tail of the macro lines list. */
 
     if (currMacro == NULL) {
         return;
@@ -59,21 +59,22 @@ void add_line_to_macro_node(MacroNode *currMacro, char *line) {
         currMacro -> lineHead = newLine;
     }
     else {
-        p = currMacro -> lineHead;
-        while (p -> next != NULL) {
-            p = p -> next;
+        walker = currMacro -> lineHead;
+        while (walker -> next != NULL) {
+            walker = walker -> next;
         }
-        p -> next = newLine;
+        walker -> next = newLine;
     }
 }
 
 MacroNode* find_macro_with_name(MacroNode *head, char *name) {
-    MacroNode *p = head;        /* iterator over the macro list. */
-    while (p != NULL) {
-        if (strcmp(p->macroName, name) == 0) {
-            return p;
+    MacroNode *currMacro = head;        /* iterator over the macro list. */
+
+    while (currMacro != NULL) {
+        if (strcmp(currMacro->macroName, name) == 0) {
+            return currMacro;
         }
-        p = p->next;
+        currMacro = currMacro->next;
     }
     return NULL;
 }

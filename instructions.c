@@ -29,10 +29,11 @@ const commandDef commandsTable[16] = {
 
 /* searching an instruction in the dictionary function */
 const commandDef* get_command(const char *name) {
-    int i;
-    for (i = 0; i < NUM_COMMANDS; i++) {
-        if (strcmp(name, commandsTable[i].name) == 0) {
-            return &commandsTable[i]; /* return pointer to the instruction */
+    int cmdIndex;        /* iterator over the commands table. */
+
+    for (cmdIndex = 0; cmdIndex < NUM_COMMANDS; cmdIndex++) {
+        if (strcmp(name, commandsTable[cmdIndex].name) == 0) {
+            return &commandsTable[cmdIndex]; /* return pointer to the instruction */
         }
     }
     return NULL; /* instruction not found */

@@ -66,9 +66,9 @@ int open_files(const char *fileName, FILE **asFile, FILE **amFile) {
 }
 
 int is_legal_macro_or_label_name(const char *name, const int allowUnderscore) {
-    int i;
-    int numOfCmds;
-    int numOfDirevs;
+    int loopIndex;          /* generic loop index, reused across the three checks below. */
+    int numOfCmds;          /* size of the reserved commands array. */
+    int numOfDirevs;        /* size of the reserved directives array. */
 
 
     /* reserved commands and directives */
@@ -90,10 +90,10 @@ int is_legal_macro_or_label_name(const char *name, const int allowUnderscore) {
     if (strlen(name) > MAX_LABEL_LENGTH) return LABEL_TOO_LONG;
 
     /* checking its include numbers and letters only (and underscores if we are in a macro) */
-    for (i = 0; name[i] != '\0'; i++) {
-        if (!isalnum(name[i])) {
+    for (loopIndex = 0; name[loopIndex] != '\0'; loopIndex++) {
+        if (!isalnum(name[loopIndex])) {
             /* checking if we are in a macro before decide rejecting the name */
-            if (allowUnderscore == 1 && name[i] == '_') {
+            if (allowUnderscore == 1 && name[loopIndex] == '_') {
                 continue; /* underscore is allowed, move to next char */
             }
             return NAME_CONTAINS_INVALID_CHARS;
@@ -104,10 +104,10 @@ int is_legal_macro_or_label_name(const char *name, const int allowUnderscore) {
     if (strlen(name) == 2 && name[0] == 'r' && name[1]>= '0' && name[1] <= '7') {return NAME_IS_REGISTER;}
 
     /*check if it is an existing command */
-    for ( i=0; i < numOfCmds; i++) if (strcmp(name,cmds[i]) == 0) return NAME_IS_COMMAND;
+    for (loopIndex = 0; loopIndex < numOfCmds; loopIndex++) if (strcmp(name, cmds[loopIndex]) == 0) return NAME_IS_COMMAND;
 
     /*check if it is an existing directive */
-    for ( i=0; i < numOfDirevs; i++) if (strcmp(name,direvs[i]) == 0) return NAME_IS_DIRECTIVE;
+    for (loopIndex = 0; loopIndex < numOfDirevs; loopIndex++) if (strcmp(name, direvs[loopIndex]) == 0) return NAME_IS_DIRECTIVE;
 
     /* check if it is a reserved word for declaring macros */
     if (strcmp(name, "mcro") == 0 || strcmp(name, "mcroend") == 0) {
